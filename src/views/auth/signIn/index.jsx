@@ -126,9 +126,15 @@ const Login = () => {
           const response = await AuthApi.verifyGoogleToken(token);
           console.log("✅ Response verify:", response.data);
           
-          const { user } = response.data;
+          // ⭐ Hỗ trợ nhiều dạng response: { user } | { data: { user } }
+          const payload = response.data?.data ?? response.data;
+          const user = payload?.user ?? payload?.User;
           
-          // ✅ KIỂM TRA ROLE
+          if (!user) {
+            throw new Error("Không nhận được thông tin user");
+          }
+          
+          // ✅ KIỂM TRA ROLE (chỉ Admin)
           const roleId = user.RoleId;
           const roleName = user.RoleName || user.role;
           
@@ -196,14 +202,25 @@ const Login = () => {
     setGoogleError(null);
 
     try {
+      // ⭐ Gọi /admin/login — backend chỉ cho Admin
       const response = await AuthApi.Login({ Email: email, Password: password });
-      const { access_token, user } = response.data;
+
+      // ⭐ Hỗ trợ nhiều dạng response
+      const data = response.data?.data ?? response.data;
+      const access_token = data?.access_token || data?.token;
+      const user = data?.user ?? data?.User;
+
+      if (!access_token) {
+        throw new Error("Không nhận được access token từ server");
+      }
 
       // Giải mã token để lấy role
-      const decoded = jwtDecode(access_token);
-      const roleName = decoded.role || decoded.RoleName;
+      let decoded = {};
+      try { decoded = jwtDecode(access_token) || {}; } catch (err) { console.warn(err); }
 
-      if (roleName !== "Admin") {
+      const roleName = decoded.role || decoded.RoleName || user?.RoleName || user?.role;
+
+      if (roleName && roleName !== "Admin") {
         alert("Bạn không có quyền đăng nhập vào hệ thống!");
         setLoading(false);
         return;
@@ -212,10 +229,10 @@ const Login = () => {
       // ⭐ Lưu access_token + user info (KHÔNG lưu refresh token!)
       // Refresh token đã được backend set vào HttpOnly cookie tự động
       saveAuthData(access_token, {
-        RoleName: roleName,
-        FullName: user.FullName,
-        UserId:   user.UserId,
-        Email:    user.Email,
+        RoleName: roleName || "Admin",
+        FullName: user?.FullName || user?.fullName,
+        UserId:   user?.UserId || user?.userId,
+        Email:    user?.Email || user?.email,
       });
 
       console.log("✅ Login success:", user);
@@ -229,7 +246,8 @@ const Login = () => {
         setPwdError(true);
         alert("Sai tên đăng nhập hoặc mật khẩu!");
       } else if (error.response?.status === 403) {
-        alert(error.response?.data?.error || "Tài khoản không có quyền truy cập!");
+        const msg = error.response?.data?.error || error.response?.data?.message;
+        alert(msg || "Tài khoản không có quyền truy cập Admin!");
       } else {
         alert("Đăng nhập thất bại. Vui lòng thử lại!");
       }
@@ -244,7 +262,8 @@ const Login = () => {
   const handleGoogleLogin = () => {
     setGoogleLoading(true);
     setGoogleError(null);
-    window.location.href = "https://fwd.host/http://movie-api.local/api/auth/google";
+    // ⭐ Dùng AuthApi.googleLogin() đã có ?app=admin
+    AuthApi.googleLogin();
   };
 
   // ============================================

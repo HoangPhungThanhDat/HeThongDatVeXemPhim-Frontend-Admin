@@ -246,8 +246,6 @@ export default function QuanLyVe() {
     }
   };
 
-  const bg = useColorModeValue('#f8fafc', '#0a0a18');
-
   // ✅ Sử dụng Loader component
   if (loading && tickets.length === 0) {
     return <Loader />;
@@ -260,8 +258,6 @@ export default function QuanLyVe() {
       <Box
         pt={{ base: '80px', md: '80px' }}
         px={{ base: '12px', md: '0' }}
-        bg={bg}
-        minH="100vh"
       >
         <TicketDetail
           ticket={live}
@@ -285,8 +281,6 @@ export default function QuanLyVe() {
       <Box
         pt={{ base: '80px', md: '80px' }}
         px={{ base: '12px', md: '0' }}
-        bg={bg}
-        minH="100vh"
       >
         <TicketEdit
           ticket={live}
@@ -302,8 +296,6 @@ export default function QuanLyVe() {
     <Box
       pt={{ base: '80px', md: '80px' }}
       px={{ base: '0', md: '0' }}
-      bg={bg}
-      minH="100vh"
     >
       {qrTicket && (
         <QRModal

@@ -2,582 +2,429 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  Box,
-  Flex,
-  Text,
-  Button,
-  Icon,
-  SimpleGrid,
-  Grid,
-  useColorMode,
-  Spinner,
-  Tooltip,
-  Badge,
-  Select,
-  useDisclosure,
+  Box, Flex, Grid, Text, Button, Icon, IconButton, Tooltip, Spinner,
+  useColorModeValue, useToast,
 } from "@chakra-ui/react";
 import {
-  MdArrowBack,
-  MdEdit,
-  MdCheckCircle,
-  MdBuild,
-  MdMeetingRoom,
-  MdInfo,
-  MdPerson,
-  MdCalendarToday,
-  MdAccessTime,
-  MdTag,
-  MdRefresh,
-  MdZoomIn,
-  MdZoomOut,
-  MdChair,
-  MdClose,
-  MdFilterList,
-  MdLocalMovies,
-  MdStar,
+  MdArrowBack, MdEdit, MdCheckCircle, MdBuild, MdRefresh, MdChevronRight,
+  MdContentCopy, MdClose, MdStar, MdEventSeat, MdMeetingRoom, MdViewModule,
+  MdWarningAmber, MdLocalMovies,
 } from "react-icons/md";
-import {
-  FaChair,
-  FaBuilding,
-  FaCrown,
-  FaHeart,
-  FaUsers,
-  FaUserFriends,
-} from "react-icons/fa";
-import TypeBadge from "./TypeBadge";
-import StatusPill from "./StatusPill";
-import SectionTitle from "./shared/SectionTitle";
-import { slideIn, fadeUp } from "./shared/animations";
+import { FaHeart, FaUserFriends } from "react-icons/fa";
+import { fadeUp } from "./shared/animations";
 import { useRoom } from "../hooks/useRoom";
 
-// ============================================================
-// 📌 ĐỊNH NGHĨA LOẠI GHẾ (PHONG CÁCH MÀU CAM NHẠT)
-// ============================================================
-const SEAT_TYPES = {
-  Normal: {
-    label: "Ghế thường",
-    color: "#f97316",
-    bg: "#fff7ed",
-    border: "#fdba74",
-    icon: null,
-    textColor: "#c2410c",
-    shortLabel: "Thường",
-  },
-  VIP: {
-    label: "Ghế VIP",
-    color: "#eab308",
-    bg: "#fefce8",
-    border: "#fde047",
-    icon: MdStar,
-    textColor: "#a16207",
-    shortLabel: "VIP",
-  },
-  Couple: {
-    label: "Ghế đôi",
-    color: "#ec4899",
-    bg: "#fdf2f8",
-    border: "#f9a8d4",
-    icon: FaHeart,
-    textColor: "#be185d",
-    shortLabel: "Đôi",
-  },
-  Sweetbox: {
-    label: "Sweetbox",
-    color: "#8b5cf6",
-    bg: "#f5f3ff",
-    border: "#c4b5fd",
-    icon: FaHeart,
-    textColor: "#6d28d9",
-    shortLabel: "Sweetbox",
-  },
-  Accessible: {
-    label: "Tiếp cận",
-    color: "#06b6d4",
-    bg: "#ecfeff",
-    border: "#67e8f9",
-    icon: FaUserFriends,
-    textColor: "#0e7490",
-    shortLabel: "Tiếp cận",
-  },
-};
+const ORANGE = "#f97316";
+const NUM = { fontVariantNumeric: "tabular-nums" };
 
-// ============================================================
-// 📌 ĐỊNH NGHĨA TRẠNG THÁI GHẾ
-// ============================================================
+// ─── Loại ghế & trạng thái ghế ─────────────────────────────────────────────
+const SEAT_TYPES = {
+  Normal:     { label: "Ghế thường", short: "Thường",   color: "#f97316", text: "#c2410c", icon: null },
+  VIP:        { label: "Ghế VIP",    short: "VIP",      color: "#eab308", text: "#a16207", icon: MdStar },
+  Couple:     { label: "Ghế đôi",    short: "Đôi",      color: "#ec4899", text: "#be185d", icon: FaHeart },
+  Sweetbox:   { label: "Sweetbox",   short: "Sweetbox", color: "#8b5cf6", text: "#6d28d9", icon: FaHeart },
+  Accessible: { label: "Tiếp cận",   short: "Tiếp cận", color: "#06b6d4", text: "#0e7490", icon: FaUserFriends },
+};
 const SEAT_STATUS = {
   Available: { color: "#10b981", label: "Trống" },
-  Booked: { color: "#ef4444", label: "Đã đặt" },
-  Reserved: { color: "#f59e0b", label: "Đã giữ" },
-  Broken: { color: "#6b7280", label: "Hỏng" },
-  Inactive: { color: "#9ca3af", label: "Không dùng" },
+  Booked:    { color: "#ef4444", label: "Đã đặt" },
+  Reserved:  { color: "#f59e0b", label: "Đã giữ" },
+  Broken:    { color: "#6b7280", label: "Hỏng" },
+  Inactive:  { color: "#9ca3af", label: "Không dùng" },
 };
 
-// ============================================================
-// 📌 COMPONENT SEAT MAP (Dàn đều 2 bên)
-// ============================================================
-const SeatMap = ({ seatsByRow = {}, seatStats = {}, roomName = "" }) => {
-  const { colorMode } = useColorMode();
-  const isDark = colorMode === "dark";
+const getSeatType = (s) => s.SeatType || s.seat_type || "Normal";
+const getSeatStatus = (s) => s.Status || s.status || "Available";
 
+const roomStatus = (s) => {
+  if (s === "Active") return { label: "Hoạt động", color: "#10b981" };
+  if (s === "Maintenance") return { label: "Bảo trì", color: "#f59e0b" };
+  return { label: s || "Không xác định", color: "#94a3b8" };
+};
+
+const formatDateTime = (v) => {
+  if (!v) return "—";
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+};
+
+// ─── Thành phần nhỏ ────────────────────────────────────────────────────────
+const Card = ({ t, title, right, children, pad = "22px" }) => (
+  <Box bg={t.card} border="1px solid" borderColor={t.border} borderRadius="14px" overflow="hidden">
+    <Flex align="center" justify="space-between" gap="12px" px="22px" py="15px" borderBottom="1px solid" borderColor={t.border}>
+      <Text fontSize="15px" fontWeight="700" color={t.text}>{title}</Text>
+      {right}
+    </Flex>
+    <Box p={pad}>{children}</Box>
+  </Box>
+);
+
+const Prop = ({ t, label, children, last }) => (
+  <Flex justify="space-between" align="center" gap="14px" py="11px" borderBottom={last ? "none" : "1px solid"} borderColor={t.border}>
+    <Text fontSize="13px" color={t.sub} flexShrink="0">{label}</Text>
+    <Flex align="center" gap="2px" minW="0" justify="flex-end">{children}</Flex>
+  </Flex>
+);
+
+const Stat = ({ t, icon, label, value, sub, first }) => (
+  <Flex align="center" gap="14px" px={{ base: "16px", md: "22px" }} py="18px" minW="0"
+    borderLeft={{ base: "none", md: first ? "none" : "1px solid" }} borderColor={t.border}>
+    <Flex w="40px" h="40px" borderRadius="11px" bg="#f9731618" align="center" justify="center" flexShrink="0">
+      <Icon as={icon} boxSize="20px" color={ORANGE} />
+    </Flex>
+    <Box minW="0">
+      <Text fontSize="12px" color={t.sub}>{label}</Text>
+      <Text fontSize="18px" fontWeight="800" color={t.text} noOfLines={1} sx={NUM}>{value}</Text>
+      {sub && <Text fontSize="12px" color={t.sub} noOfLines={1}>{sub}</Text>}
+    </Box>
+  </Flex>
+);
+
+const Pill = ({ color, children, size = "md" }) => (
+  <Flex display="inline-flex" align="center" gap="7px" px={size === "md" ? "13px" : "10px"} py={size === "md" ? "6px" : "4px"}
+    borderRadius="full" bg={`${color}1f`}>
+    <Box w="7px" h="7px" borderRadius="full" bg={color} />
+    <Text fontSize={size === "md" ? "13px" : "12px"} fontWeight="700" color={color}>{children}</Text>
+  </Flex>
+);
+
+// ─── Sơ đồ ghế ─────────────────────────────────────────────────────────────
+const SeatMap = ({ seatsByRow = {}, typeCounts = {}, t }) => {
+  const isDark = useColorModeValue(false, true);
   const [filterType, setFilterType] = useState("all");
-  const [selectedSeat, setSelectedSeat] = useState(null);
+  const [selected, setSelected] = useState(null);
 
-  const DARK_THEME_LOCAL = {
-    cardBg: "#0f1f3a",
-    border: "#1a3a5c",
-    text: "#e8f4f8",
-    textSecondary: "#88b4d8",
-    inputBg: "#0a1f35",
-    hoverBg: "#142d4f",
-    accent: "#4a9eff",
-    stageWell: "#081120",
-  };
-
-  const accentColor = isDark ? DARK_THEME_LOCAL.accent : "#f97316";
-  const bg = isDark ? DARK_THEME_LOCAL.cardBg : "white";
-  const border = isDark ? DARK_THEME_LOCAL.border : "#eef1f6";
-  const textColor = isDark ? DARK_THEME_LOCAL.text : "#0f172a";
-  const subColor = isDark ? DARK_THEME_LOCAL.textSecondary : "#64748b";
-  const inputBg = isDark ? DARK_THEME_LOCAL.inputBg : "#f8fafc";
-  const stageWell = isDark ? DARK_THEME_LOCAL.stageWell : "#f4f6fa";
-
-  // Lọc ghế
-  const filteredSeats = useMemo(() => {
+  const filtered = useMemo(() => {
     if (filterType === "all") return seatsByRow;
-    const filtered = {};
+    const out = {};
     Object.entries(seatsByRow).forEach(([row, seats]) => {
-      const f = seats.filter((s) => {
-        const type = s.SeatType || s.seat_type || "Normal";
-        return type.toLowerCase() === filterType.toLowerCase();
-      });
-      if (f.length > 0) filtered[row] = f;
+      const f = seats.filter((s) => getSeatType(s).toLowerCase() === filterType.toLowerCase());
+      if (f.length) out[row] = f;
     });
-    return filtered;
+    return out;
   }, [seatsByRow, filterType]);
 
-  const typeCounts = useMemo(() => {
-    const counts = {};
-    Object.values(seatsByRow).forEach((seats) => {
-      seats.forEach((seat) => {
-        const type = seat.SeatType || seat.seat_type || "Normal";
-        counts[type] = (counts[type] || 0) + 1;
-      });
-    });
-    return counts;
-  }, [seatsByRow]);
+  const rows = Object.keys(filtered).sort();
+  const totalSeats = Object.values(seatsByRow).reduce((n, a) => n + a.length, 0);
 
-  // ✅ RENDER GHẾ (Dàn đều không gian)
-  const renderSeat = (seat) => {
-    const seatType = seat.SeatType || seat.seat_type || "Normal";
-    const seatStatus = seat.Status || seat.status || "Available";
-    const typeConfig = SEAT_TYPES[seatType] || SEAT_TYPES.Normal;
-    const statusConfig = SEAT_STATUS[seatStatus] || SEAT_STATUS.Available;
-
-    const isBooked = seatStatus === "Booked" || seatStatus === "Reserved";
-    const isBroken = seatStatus === "Broken";
-    const isInactive = seatStatus === "Inactive";
-    const isDisabled = isBooked || isBroken || isInactive;
-    const isSelected =
-      selectedSeat && (selectedSeat.SeatId || selectedSeat.id) === (seat.SeatId || seat.id);
-
-    // Xử lý tên ghế an toàn
+  const seatName = (seat) => {
     let row = seat.Row || seat.row;
     let number = seat.Number || seat.number;
     if ((!row || !number) && seat.Name) {
-      const match = seat.Name.match(/^([A-Za-z]+)(\d+)$/);
-      if (match) { row = match[1]; number = parseInt(match[2]); }
+      const m = seat.Name.match(/^([A-Za-z]+)(\d+)$/);
+      if (m) { row = m[1]; number = parseInt(m[2], 10); }
     }
-    row = row || "?";
-    number = number || "?";
+    row = row || "?"; number = number || "?";
+    const couple = getSeatType(seat) === "Couple";
+    return { row, number, couple, label: couple ? `${row}${number}-${Number(number) + 1}` : `${row}${number}` };
+  };
 
-    const isCouple = seatType === "Couple";
-    const displayName = isCouple ? `${row}${number}-${Number(number) + 1}` : `${row}${number}`;
+  const renderSeat = (seat) => {
+    const type = SEAT_TYPES[getSeatType(seat)] || SEAT_TYPES.Normal;
+    const status = getSeatStatus(seat);
+    const st = SEAT_STATUS[status] || SEAT_STATUS.Available;
+    const { label, couple } = seatName(seat);
+    const booked = status === "Booked" || status === "Reserved";
+    const off = status === "Broken" || status === "Inactive";
+    const key = seat.SeatId || seat.id || label;
+    const isSel = selected && (selected.SeatId || selected.id) === (seat.SeatId || seat.id);
 
-    // Màu nền ghế
-    let seatBg = isDark ? "rgba(255,255,255,0.05)" : typeConfig.bg;
-    let seatBorder = isDark ? "transparent" : typeConfig.border;
-    let seatTextColor = isDark ? "#94a3b8" : typeConfig.textColor;
-
-    if (isBooked) {
-      seatBg = isDark ? "rgba(239, 68, 68, 0.2)" : "#fee2e2";
-      seatBorder = isDark ? "#ef4444" : "#fca5a5";
-      seatTextColor = isDark ? "#fca5a5" : "#b91c1c";
-    } else if (isBroken || isInactive) {
-      seatBg = isDark ? "rgba(107, 114, 128, 0.2)" : "#f3f4f6";
-      seatBorder = isDark ? "#4b5563" : "#d1d5db";
-      seatTextColor = isDark ? "#6b7280" : "#9ca3af";
-    }
+    let bg = `${type.color}1f`, border = `${type.color}80`, color = isDark ? type.color : type.text;
+    if (booked) { bg = "#ef44441f"; border = "#ef444480"; color = isDark ? "#fca5a5" : "#b91c1c"; }
+    if (off) { bg = isDark ? "rgba(148,163,184,0.12)" : "#f1f5f9"; border = isDark ? "#475569" : "#cbd5e1"; color = t.sub; }
 
     return (
-      <Tooltip
-        key={seat.SeatId || seat.id || displayName}
-        label={`${typeConfig.label} · ${displayName} · ${statusConfig.label}`}
-        placement="top"
-        hasArrow
-        bg={isDark ? "#1e293b" : "white"}
-        color={isDark ? "white" : "#0f172a"}
-        border={`1px solid ${border}`}
-        borderRadius="6px"
-        boxShadow="lg"
-        fontSize="11px" fontWeight="600"
-      >
-        <Box
-          as="button"
-          type="button"
-          position="relative"
-          // ✅ flex: 1 giúp ghế tự động giãn nở lấp đầy khoảng trống
-          flex="1"
-          minW={isCouple ? "56px" : "34px"} 
-          maxW={isCouple ? "90px" : "50px"}
-          h="38px"
-          cursor="pointer"
-          onClick={() => setSelectedSeat(seat)}
-          transition="all 0.2s"
-          _hover={{ transform: "translateY(-3px)", zIndex: 2 }}
-          _focusVisible={{ outline: `2px solid ${accentColor}`, outlineOffset: "2px" }}
-        >
-          <Flex
-            position="absolute"
-            inset="0"
-            bg={seatBg}
-            border={`1.5px solid ${seatBorder}`}
-            borderRadius="8px 8px 4px 4px"
-            align="center"
-            justify="center"
-            opacity={isDisabled ? 0.6 : 1}
-            boxShadow={
-              isSelected
-                ? `0 0 0 2px ${bg}, 0 0 0 4px ${typeConfig.color}`
-                : isDark
-                ? "inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.2)"
-                : "inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 6px rgba(0,0,0,0.08)"
-            }
-          >
-            <Text fontSize={isCouple ? "10px" : "11.5px"} fontWeight="800" color={seatTextColor}>
-              {displayName}
-            </Text>
+      <Tooltip key={key} hasArrow placement="top" label={`${type.label} · ${label} · ${st.label}`}>
+        <Box as="button" type="button" position="relative" flex="1" minW={couple ? "56px" : "32px"} maxW={couple ? "92px" : "48px"}
+          h="38px" onClick={() => setSelected(seat)} transition="transform 0.15s" _hover={{ transform: "translateY(-3px)", zIndex: 2 }}
+          _focusVisible={{ outline: `2px solid ${ORANGE}`, outlineOffset: "2px" }}>
+          <Flex position="absolute" inset="0" align="center" justify="center" bg={bg} border="1.5px solid" borderColor={border}
+            borderRadius="8px 8px 4px 4px" opacity={off ? 0.65 : 1}
+            boxShadow={isSel ? `0 0 0 2px ${t.card}, 0 0 0 4px ${type.color}` : "none"}>
+            <Text fontSize={couple ? "10.5px" : "11.5px"} fontWeight="800" color={color} sx={NUM}>{label}</Text>
           </Flex>
-
-          {typeConfig.icon && !isDisabled && (
-            <Box position="absolute" top="-6px" right="-6px" bg={isDark ? "#1e293b" : "white"} borderRadius="full" p="0.5" boxShadow="sm" zIndex={1}>
-              <Icon as={typeConfig.icon} boxSize="12px" color={typeConfig.color} />
-            </Box>
-          )}
-          {isBooked && (
-            <Box position="absolute" top="-4px" right="-4px" bg="#ef4444" borderRadius="full" p="0.5" zIndex={1}>
+          {booked && (
+            <Flex position="absolute" top="-5px" right="-5px" w="14px" h="14px" borderRadius="full" bg="#ef4444" align="center" justify="center" zIndex="1">
               <Icon as={MdClose} boxSize="10px" color="white" />
-            </Box>
+            </Flex>
+          )}
+          {type.icon && !booked && !off && (
+            <Flex position="absolute" top="-6px" right="-6px" w="16px" h="16px" borderRadius="full" bg={t.card} border="1px solid" borderColor={t.border} align="center" justify="center" zIndex="1">
+              <Icon as={type.icon} boxSize="9px" color={type.color} />
+            </Flex>
           )}
         </Box>
       </Tooltip>
     );
   };
 
-  const rows = Object.keys(filteredSeats).sort();
-  const colCount = useMemo(() => {
-    if (rows.length === 0) return 0;
-    return filteredSeats[rows[0]]?.length || 0;
-  }, [filteredSeats, rows]);
+  const filterChips = [{ key: "all", label: "Tất cả", count: totalSeats }, ...Object.keys(SEAT_TYPES)
+    .filter((k) => typeCounts[k] > 0).map((k) => ({ key: k.toLowerCase(), label: SEAT_TYPES[k].short, count: typeCounts[k], color: SEAT_TYPES[k].color }))];
+
+  const selType = selected ? SEAT_TYPES[getSeatType(selected)] || SEAT_TYPES.Normal : null;
+  const selStatus = selected ? SEAT_STATUS[getSeatStatus(selected)] || SEAT_STATUS.Available : null;
 
   return (
     <Box>
-      {/* Toolbar */}
-      <Flex justify="space-between" align="center" mb="16px" flexWrap="wrap" gap="10px" p="10px 14px" borderRadius="12px" bg={inputBg} border={`1px solid ${border}`}>
-        <Flex align="center" gap="10px">
-          <Flex align="center" justify="center" w="34px" h="34px" borderRadius="9px" bg={isDark ? "rgba(74,158,255,0.15)" : "rgba(249,115,22,0.12)"}>
-            <Icon as={MdChair} boxSize="16px" color={accentColor} />
-          </Flex>
-          <Box>
-            <Text fontSize="13px" fontWeight="800" color={textColor} lineHeight="1.2">
-              {rows.length} hàng · {colCount} cột
-            </Text>
-            <Text fontSize="11px" color={subColor}>
-              {seatStats.total || 0} ghế tổng cộng
-            </Text>
-          </Box>
-        </Flex>
-
-        <Flex gap="8px" align="center" flexWrap="wrap">
-          <Select size="sm" w="150px" borderRadius="8px" bg={isDark ? DARK_THEME_LOCAL.cardBg : "white"} border={`1px solid ${border}`} color={textColor} fontSize="11px" fontWeight="700" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
-            <option value="all">Tất cả ghế</option>
-            <option value="normal">Ghế thường</option>
-            <option value="vip">Ghế VIP</option>
-            <option value="couple">Ghế đôi</option>
-            <option value="sweetbox">Sweetbox</option>
-            <option value="accessible">Tiếp cận</option>
-          </Select>
-        </Flex>
+      {/* Bộ lọc theo loại ghế */}
+      <Flex gap="8px" wrap="wrap" mb="18px">
+        {filterChips.map((c) => {
+          const active = filterType === c.key;
+          return (
+            <Flex as="button" type="button" key={c.key} onClick={() => setFilterType(c.key)} align="center" gap="7px" px="12px" h="32px"
+              borderRadius="full" border="1px solid" borderColor={active ? ORANGE : t.border} bg={active ? "#f9731614" : "transparent"}
+              color={active ? ORANGE : t.sub} fontSize="13px" fontWeight="600" _hover={{ borderColor: ORANGE }} transition="all 0.15s">
+              {c.color && <Box w="8px" h="8px" borderRadius="3px" bg={c.color} />}
+              {c.label}
+              <Text as="span" fontSize="12px" opacity={0.75} sx={NUM}>{c.count}</Text>
+            </Flex>
+          );
+        })}
       </Flex>
 
-      {/* ✅ SEAT GRID (Dàn đều ra 2 bên) */}
       {rows.length > 0 ? (
-        <Box
-          position="relative"
-          overflowX="auto"
-          py="10"
-          px="6"
-          bg={isDark ? "radial-gradient(ellipse at top, rgba(74,158,255,0.06), transparent 60%), #08101f" : `radial-gradient(ellipse at top, ${stageWell}, #fbfcfe 65%)`}
-          borderRadius="16px"
-          border={`1px solid ${border}`}
-        >
-          <Flex direction="column" gap="8px" align="center" w="100%">
-            {/* Màn hình chiếu */}
-            <Box mb="10" textAlign="center" w="100%" maxW="700px" position="relative">
-              <Box h="24px" mx="auto" w="100%" borderRadius="50% 50% 0 0 / 100% 100% 0 0" bg={isDark ? "linear-gradient(180deg, rgba(74,158,255,0.4), rgba(74,158,255,0))" : "linear-gradient(180deg, rgba(249,115,22,0.3), rgba(249,115,22,0))"} filter="blur(4px)" position="absolute" top="-10px" />
-              <Box h="4px" mx="auto" w="90%" borderRadius="full" bg={isDark ? "linear-gradient(90deg, transparent, #4a9eff, transparent)" : "linear-gradient(90deg, transparent, #f97316, transparent)"} boxShadow={isDark ? "0 0 20px rgba(74,158,255,0.6)" : "0 0 20px rgba(249,115,22,0.5)"} mb="2" />
-              <Text fontSize="10px" fontWeight="800" color={subColor} letterSpacing="6px" textTransform="uppercase" display="flex" alignItems="center" justifyContent="center" gap="2" mt="2">
-                <Icon as={MdLocalMovies} boxSize="12px" /> MÀN HÌNH CHIẾU
-              </Text>
-            </Box>
+        <Box bg={t.faint} border="1px solid" borderColor={t.border} borderRadius="14px" py="28px" px={{ base: "10px", md: "22px" }} overflowX="auto">
+          {/* Màn hình */}
+          <Box w="100%" maxW="640px" mx="auto" mb="32px" textAlign="center">
+            <Box h="26px" borderTop="4px solid" borderColor={ORANGE} borderRadius="50% 50% 0 0 / 100% 100% 0 0" bgGradient={`linear(to-b, ${ORANGE}26, transparent)`} />
+            <Flex justify="center" align="center" gap="6px" mt="6px" color={t.sub}>
+              <Icon as={MdLocalMovies} boxSize="13px" />
+              <Text fontSize="12px" fontWeight="600" letterSpacing="2px">MÀN HÌNH</Text>
+            </Flex>
+          </Box>
 
-            {/* Các hàng ghế */}
+          {/* Hàng ghế */}
+          <Flex direction="column" gap="8px" minW="min-content">
             {rows.map((row) => (
-              <Flex key={row} gap="6px" align="center" w="100%">
-                <Text fontSize="11px" fontWeight="800" color={isDark ? DARK_THEME_LOCAL.textSecondary : "#94a3b8"} w="24px" textAlign="center" fontFamily="mono">
-                  {row}
-                </Text>
-                {/* ✅ w="100%" và flex="1" giúp các ghế giãn đều */}
-                <Flex gap="8px" flex="1" justify="center">
-                  {filteredSeats[row].map((seat) => renderSeat(seat))}
-                </Flex>
-                <Text fontSize="11px" fontWeight="800" color={isDark ? DARK_THEME_LOCAL.textSecondary : "#94a3b8"} w="24px" textAlign="center" fontFamily="mono">
-                  {row}
-                </Text>
+              <Flex key={row} gap="8px" align="center">
+                <Text w="22px" textAlign="center" fontSize="12px" fontWeight="800" color={t.sub} fontFamily="mono">{row}</Text>
+                <Flex gap="8px" flex="1" justify="center">{filtered[row].map(renderSeat)}</Flex>
+                <Text w="22px" textAlign="center" fontSize="12px" fontWeight="800" color={t.sub} fontFamily="mono">{row}</Text>
               </Flex>
             ))}
           </Flex>
         </Box>
       ) : (
-        <Box textAlign="center" py="14" borderRadius="16px" border={`1px dashed ${border}`}>
-          <Icon as={MdChair} boxSize="36px" color={isDark ? DARK_THEME_LOCAL.border : "#cbd5e1"} />
-          <Text color={subColor} fontSize="14px" mt="3" fontWeight="500">
-            {filterType !== "all" ? `Không có ghế loại "${filterType}" trong phòng này` : "Chưa có ghế nào được tạo cho phòng này"}
+        <Flex direction="column" align="center" py="48px" border="1px dashed" borderColor={t.border} borderRadius="14px" gap="8px">
+          <Icon as={MdEventSeat} boxSize="34px" color={t.sub} />
+          <Text fontSize="14px" color={t.sub}>
+            {filterType !== "all" ? "Không có ghế thuộc loại này trong phòng." : "Chưa có ghế nào được tạo cho phòng này."}
           </Text>
-        </Box>
+        </Flex>
       )}
 
-      {/* Legend */}
-      <Flex justify="center" gap={{ base: "10px", md: "18px" }} mt="6" flexWrap="wrap" borderTop={`1px solid ${border}`} pt="16px" align="center">
-        <Flex align="center" gap="6px" flexWrap="wrap">
-          <Text fontSize="10px" fontWeight="800" color={subColor} letterSpacing="0.5px">TRẠNG THÁI</Text>
-          {Object.entries(SEAT_STATUS).map(([key, status]) => (
-            <Flex key={key} align="center" gap="5px" px="8px" py="4px" borderRadius="full" bg={isDark ? "rgba(255,255,255,0.04)" : "#f8fafc"}>
-              <Box w="8px" h="8px" borderRadius="full" bg={status.color} />
-              <Text fontSize="10px" fontWeight="600" color={subColor}>{status.label}</Text>
-            </Flex>
-          ))}
-        </Flex>
-
-        <Box w="1px" h="18px" bg={border} display={{ base: "none", md: "block" }} />
-
-        <Flex align="center" gap="6px" flexWrap="wrap">
-          <Text fontSize="10px" fontWeight="800" color={subColor} letterSpacing="0.5px">LOẠI GHẾ</Text>
-          {Object.entries(SEAT_TYPES).map(([key, type]) => (
-            <Flex key={key} align="center" gap="5px" px="8px" py="4px" borderRadius="full" bg={type.bg}>
-              {type.icon && <Icon as={type.icon} boxSize="10px" color={type.color} />}
-              <Text fontSize="10px" fontWeight="600" color={subColor}>{type.shortLabel}</Text>
-              {typeCounts[key] > 0 && (
-                <Badge fontSize="9px" bg="transparent" color={type.color} px="0" fontWeight="900">{typeCounts[key]}</Badge>
-              )}
-            </Flex>
-          ))}
-        </Flex>
+      {/* Chú thích trạng thái */}
+      <Flex gap="16px" mt="18px" wrap="wrap" align="center" justify="center">
+        {Object.entries(SEAT_STATUS).map(([k, s]) => (
+          <Flex key={k} align="center" gap="6px">
+            <Box w="8px" h="8px" borderRadius="full" bg={s.color} />
+            <Text fontSize="12.5px" color={t.sub}>{s.label}</Text>
+          </Flex>
+        ))}
       </Flex>
 
-      {/* Thông tin ghế được chọn */}
-      {selectedSeat && (
-        <Box mt="4" p="4" borderRadius="12px" bg={inputBg} border={`1px solid ${border}`} sx={{ animation: `${fadeUp} 0.2s ease both` }}>
-          <Flex justify="space-between" align="center">
-            <Flex align="center" gap="3">
-              <Box w="36px" h="36px" borderRadius="10px" bg={SEAT_TYPES[selectedSeat.SeatType || selectedSeat.seat_type || "Normal"]?.bg || SEAT_TYPES.Normal.bg} border={`1.5px solid ${SEAT_TYPES[selectedSeat.SeatType || selectedSeat.seat_type || "Normal"]?.border}`} display="flex" alignItems="center" justifyContent="center">
-                <Text fontWeight="900" color={SEAT_TYPES[selectedSeat.SeatType || selectedSeat.seat_type || "Normal"]?.textColor}>
-                  {selectedSeat.Row || selectedSeat.row}{selectedSeat.Number || selectedSeat.number}
-                </Text>
-              </Box>
-              <Box>
-                <Text fontSize="14px" fontWeight="800" color={textColor}>Ghế {selectedSeat.Row || selectedSeat.row}{selectedSeat.Number || selectedSeat.number}</Text>
-                <Flex gap="2" mt="1">
-                  <Badge px="2" py="1" borderRadius="4px" fontSize="9px" fontWeight="700" bg={SEAT_TYPES[selectedSeat.SeatType || selectedSeat.seat_type || "Normal"]?.bg || SEAT_TYPES.Normal.bg} color={SEAT_TYPES[selectedSeat.SeatType || selectedSeat.seat_type || "Normal"]?.textColor || SEAT_TYPES.Normal.textColor}>
-                    {SEAT_TYPES[selectedSeat.SeatType || selectedSeat.seat_type || "Normal"]?.label || "Ghế thường"}
-                  </Badge>
-                  <Badge px="2" py="1" borderRadius="4px" fontSize="9px" fontWeight="700" bg={SEAT_STATUS[selectedSeat.Status || selectedSeat.status || "Available"]?.color} color="white">
-                    {SEAT_STATUS[selectedSeat.Status || selectedSeat.status || "Available"]?.label || "Trống"}
-                  </Badge>
-                </Flex>
-              </Box>
+      {/* Ghế đang chọn */}
+      {selected && (
+        <Flex mt="18px" p="14px 16px" borderRadius="12px" bg={t.faint} border="1px solid" borderColor={t.border} align="center" justify="space-between"
+          gap="12px" sx={{ animation: `${fadeUp} 0.2s ease both` }}>
+          <Flex align="center" gap="12px" minW="0">
+            <Flex w="42px" h="42px" borderRadius="10px" align="center" justify="center" bg={`${selType.color}1f`} border="1.5px solid" borderColor={`${selType.color}80`} flexShrink="0">
+              <Text fontWeight="800" fontSize="13px" color={isDark ? selType.color : selType.text}>{seatName(selected).label}</Text>
             </Flex>
-            <Button size="xs" variant="ghost" color={subColor} borderRadius="full" onClick={() => setSelectedSeat(null)}>
-              <Icon as={MdClose} boxSize="14px" />
-            </Button>
+            <Box minW="0">
+              <Text fontSize="14px" fontWeight="700" color={t.text}>Ghế {seatName(selected).label}</Text>
+              <Flex gap="8px" align="center" mt="2px" wrap="wrap">
+                <Text fontSize="12.5px" color={t.sub}>{selType.label}</Text>
+                <Pill color={selStatus.color} size="sm">{selStatus.label}</Pill>
+              </Flex>
+            </Box>
           </Flex>
-        </Box>
+          <IconButton aria-label="Đóng" size="sm" variant="ghost" color={t.sub} _hover={{ bg: t.hover }}
+            icon={<Icon as={MdClose} boxSize="16px" />} onClick={() => setSelected(null)} />
+        </Flex>
       )}
     </Box>
   );
 };
 
-// ============================================================
-// 📌 COMPONENT ROOM DETAIL CHÍNH
-// ============================================================
-const RoomDetail = ({ room, cinemaName, onBack, onToggle, onEdit, isDark }) => {
-  const { colorMode } = useColorMode();
-  const darkMode = isDark !== undefined ? isDark : colorMode === "dark";
+// ─── Component chính ───────────────────────────────────────────────────────
+const RoomDetail = ({ room, cinemaName, onBack, onToggle, onEdit }) => {
+  const toast = useToast();
   const { loadRoomDetail, roomDetail, loadingDetail } = useRoom();
-
   const [localRoom, setLocalRoom] = useState(room);
 
-  const DARK_THEME_MAIN = {
-    cardBg: "#0f1f3a", border: "#1a3a5c", text: "#e8f4f8", textSecondary: "#88b4d8",
-    inputBg: "#0a1f35", hoverBg: "#142d4f", accent: "#4a9eff", accentLight: "#6ab0ff", accentShadow: "rgba(74, 158, 255, 0.25)",
+  const t = {
+    card: useColorModeValue("#ffffff", "#0b1437"),
+    faint: useColorModeValue("#f8fafc", "#111c44"),
+    border: useColorModeValue("#e5e9f0", "#2D3A6B"),
+    text: useColorModeValue("#0f172a", "#f1f5ff"),
+    sub: useColorModeValue("#64748b", "#9fb0d9"),
+    hover: useColorModeValue("#f1f5f9", "#16224f"),
+    track: useColorModeValue("#e8ecf3", "#2D3A6B"),
   };
 
   useEffect(() => {
     if (room?.RoomId) {
-      loadRoomDetail(room.RoomId).then((data) => {
-        if (data) setLocalRoom(data);
-      });
+      loadRoomDetail(room.RoomId).then((data) => { if (data) setLocalRoom(data); });
     }
   }, [room?.RoomId, loadRoomDetail]);
 
+  const roomData = roomDetail || localRoom || {};
+  const seatsByRow = roomData.SeatsByRow || {};
+
+  // Thống kê ghế theo loại / trạng thái
+  const { typeCounts, total, brokenOff, rowCount, colCount } = useMemo(() => {
+    const counts = {};
+    let n = 0, bad = 0;
+    Object.values(seatsByRow).forEach((seats) => seats.forEach((s) => {
+      const ty = getSeatType(s);
+      counts[ty] = (counts[ty] || 0) + 1;
+      n++;
+      const st = getSeatStatus(s);
+      if (st === "Broken" || st === "Inactive") bad++;
+    }));
+    const rowKeys = Object.keys(seatsByRow);
+    const cols = rowKeys.reduce((m, r) => Math.max(m, seatsByRow[r].length), 0);
+    return { typeCounts: counts, total: n, brokenOff: bad, rowCount: rowKeys.length, colCount: cols };
+  }, [seatsByRow]);
+
   if (loadingDetail) {
     return (
-      <Flex justify="center" align="center" minH="400px" direction="column" gap="6" sx={{ animation: `${fadeUp} 0.3s ease both` }}>
-        <Box position="relative" display="flex" alignItems="center" justifyContent="center">
-          <Box position="absolute" w="60px" h="60px" borderRadius="full" bg={darkMode ? "rgba(74, 158, 255, 0.1)" : "rgba(249, 115, 22, 0.1)"} sx={{ animation: "pulse 2s infinite" }} />
-          <Spinner size="xl" color={darkMode ? DARK_THEME_MAIN.accent : "#f97316"} thickness="4px" speed="0.65s" emptyColor={darkMode ? "#1a3a5c" : "#fed7aa"} />
-        </Box>
-        <Text color={darkMode ? DARK_THEME_MAIN.textSecondary : "#64748b"} fontSize="15px" fontWeight="600" letterSpacing="0.5px">
-          Đang tải sơ đồ phòng chiếu...
-        </Text>
+      <Flex justify="center" align="center" minH="420px" direction="column" gap="16px">
+        <Spinner size="xl" color={ORANGE} thickness="4px" />
+        <Text color={t.sub} fontSize="14px">Đang tải sơ đồ phòng chiếu...</Text>
       </Flex>
     );
   }
 
-  const roomData = roomDetail || localRoom;
+  const status = roomStatus(roomData.Status);
   const isMaintenance = roomData.Status === "Maintenance";
-  const isActive = roomData.Status === "Active";
-  const totalSeats = roomData.TotalSeats || roomData.SeatCount || 0;
+  const totalSeats = roomData.TotalSeats || roomData.SeatCount || total || 0;
+  const roomType = roomData.RoomType || "Standard";
 
-  const accentColor = darkMode ? DARK_THEME_MAIN.accent : "#f97316";
-  const accentShadow = darkMode ? DARK_THEME_MAIN.accentShadow : "rgba(249,115,22,0.35)";
-  const gradientBg = darkMode ? `linear-gradient(135deg, ${DARK_THEME_MAIN.accent}, ${DARK_THEME_MAIN.accentLight})` : "linear-gradient(135deg,#f97316,#fb923c)";
-  const bg = darkMode ? DARK_THEME_MAIN.cardBg : "white";
-  const border = darkMode ? DARK_THEME_MAIN.border : "#f1f5f9";
-  const textColor = darkMode ? DARK_THEME_MAIN.text : "#0f172a";
-  const subColor = darkMode ? DARK_THEME_MAIN.textSecondary : "#64748b";
-  const detailBg = darkMode ? DARK_THEME_MAIN.inputBg : "#f8fafc";
-
-  const seatsByRow = roomData.SeatsByRow || {};
-  const seatStats = roomData.SeatStats || { total: 0 };
+  const copy = (text, label) => {
+    navigator.clipboard?.writeText(String(text));
+    toast({ title: `Đã sao chép ${label}`, status: "success", duration: 1500, position: "top-right" });
+  };
 
   return (
-    <Box sx={{ animation: `${slideIn} 0.3s ease both` }}>
-      {/* HEADER */}
-      <Flex align="center" justify="space-between" mb="18px" gap="10px" flexWrap="wrap">
-        <Button leftIcon={<Icon as={MdArrowBack} />} variant="ghost" color={subColor} borderRadius="10px" h="38px" fontSize="13px" fontWeight="600" border={`1.5px solid ${border}`} _hover={{ bg: darkMode ? DARK_THEME_MAIN.hoverBg : "#f8fafc" }} onClick={onBack}>
-          Quay lại danh sách
-        </Button>
-        <Flex gap="8px" flexWrap="wrap">
-          <Button h="38px" px="12px" borderRadius="10px" fontWeight="700" fontSize="13px" bg={darkMode ? DARK_THEME_MAIN.inputBg : "#f8fafc"} color={textColor} border={`1px solid ${darkMode ? DARK_THEME_MAIN.border : "#e2e8f0"}`} _hover={{ bg: darkMode ? DARK_THEME_MAIN.hoverBg : "#f1f5f9" }} leftIcon={<Icon as={MdRefresh} />} onClick={() => loadRoomDetail(roomData.RoomId)}>
-            Làm mới
-          </Button>
-          <Button h="38px" px="12px" borderRadius="10px" fontWeight="700" fontSize="13px" bg={darkMode ? DARK_THEME_MAIN.inputBg : "#f8fafc"} color={textColor} border={`1px solid ${darkMode ? DARK_THEME_MAIN.border : "#e2e8f0"}`} _hover={{ bg: darkMode ? DARK_THEME_MAIN.hoverBg : "#f1f5f9" }} leftIcon={<Icon as={MdEdit} />} onClick={() => onEdit(room)}>
-            Chỉnh sửa
-          </Button>
-          <Button h="38px" px={{ base: "14px", md: "20px" }} borderRadius="10px" fontWeight="700" fontSize="13px" bg={isMaintenance ? "linear-gradient(135deg,#059669,#34d399)" : "linear-gradient(135deg,#f59e0b,#fbbf24)"} color="white" _hover={{ opacity: 0.88, transform: "translateY(-1px)" }} transition="all 0.2s" leftIcon={<Icon as={isMaintenance ? MdCheckCircle : MdBuild} />} onClick={() => onToggle(roomData.RoomId)}>
+    <Box pt="0" pb="40px" maxW="1180px" mx="auto" sx={{ animation: `${fadeUp} 0.3s ease both` }}>
+      {/* Breadcrumb + hành động */}
+      <Flex justify="space-between" align="center" wrap="wrap" gap="12px" mb="22px">
+        <Flex align="center" gap="4px" fontSize="13px" color={t.sub} wrap="wrap">
+          <Text>Rạp chiếu</Text>
+          <Icon as={MdChevronRight} boxSize="16px" />
+          <Text>{cinemaName}</Text>
+          <Icon as={MdChevronRight} boxSize="16px" />
+          <Text as="button" onClick={onBack} _hover={{ color: t.text, textDecoration: "underline" }}>Phòng chiếu</Text>
+          <Icon as={MdChevronRight} boxSize="16px" />
+          <Text color={t.text} fontWeight="600">{roomData.Name}</Text>
+        </Flex>
+        <Flex gap="8px" wrap="wrap">
+          <Button size="sm" h="36px" variant="outline" borderColor={t.border} color={t.text} bg={t.card} _hover={{ bg: t.hover }}
+            leftIcon={<Icon as={MdArrowBack} />} onClick={onBack}>Quay lại</Button>
+          <Tooltip label="Tải lại dữ liệu phòng" hasArrow>
+            <IconButton aria-label="Làm mới" size="sm" h="36px" w="36px" variant="outline" borderColor={t.border} color={t.text} bg={t.card}
+              _hover={{ bg: t.hover }} icon={<Icon as={MdRefresh} boxSize="18px" />} onClick={() => loadRoomDetail(roomData.RoomId)} />
+          </Tooltip>
+          <Button size="sm" h="36px" variant="outline"
+            borderColor={isMaintenance ? "#10b98166" : "#f59e0b66"} color={isMaintenance ? "#10b981" : "#f59e0b"} bg={t.card}
+            _hover={{ bg: isMaintenance ? "#10b9811a" : "#f59e0b1a" }}
+            leftIcon={<Icon as={isMaintenance ? MdCheckCircle : MdBuild} />} onClick={() => onToggle(roomData.RoomId)}>
             {isMaintenance ? "Kích hoạt phòng" : "Đánh dấu bảo trì"}
           </Button>
+          <Button size="sm" h="36px" bg={ORANGE} color="white" _hover={{ bg: "#ea580c" }}
+            leftIcon={<Icon as={MdEdit} />} onClick={() => onEdit(room)}>Chỉnh sửa</Button>
         </Flex>
       </Flex>
 
-      {/* MAIN CONTENT - THÔNG TIN PHÒNG */}
-      <Box bg={bg} borderRadius="20px" border={`1px solid ${border}`} boxShadow={darkMode ? `0 2px 16px ${DARK_THEME_MAIN.accentShadow}` : "0 2px 16px rgba(0,0,0,0.06)"} overflow="hidden" mb="16px">
-        <Box h="5px" bg={gradientBg} />
-        <Box p={{ base: "20px", md: "28px" }}>
-          <Flex direction={{ base: "column", md: "row" }} gap="24px">
-            <Box flex="1">
-              <Flex align="flex-start" gap="16px" mb="16px">
-                <Box w="72px" h="72px" borderRadius="18px" flexShrink="0" bg={isActive ? gradientBg : darkMode ? DARK_THEME_MAIN.inputBg : "linear-gradient(135deg,#64748b,#94a3b8)"} display="flex" alignItems="center" justifyContent="center" boxShadow={isActive ? `0 4px 14px ${accentShadow}` : "none"}>
-                  <Icon as={MdMeetingRoom} boxSize="32px" color="white" />
-                </Box>
-                <Box>
-                  <Text fontSize="11px" fontWeight="700" color={subColor} letterSpacing="1px" textTransform="uppercase" mb="2px">{cinemaName}</Text>
-                  <Text fontSize={{ base: "22px", md: "28px" }} fontWeight="900" color={textColor} letterSpacing="-0.6px" lineHeight="1">{roomData.Name}</Text>
-                  <Flex gap="8px" mt="10px" flexWrap="wrap">
-                    <TypeBadge type={roomData.RoomType || "Standard"} isDark={darkMode} />
-                    <StatusPill status={roomData.Status} isDark={darkMode} />
-                  </Flex>
-                </Box>
-              </Flex>
-              <Box h="1px" bg={border} mb="16px" />
-              <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="12px" mb="16px">
-                <Box p="14px 16px" borderRadius="12px" bg={detailBg} border={`1px solid ${border}`}>
-                  <Flex align="center" gap="8px" mb="6px"><Icon as={MdTag} boxSize="16px" color={accentColor} /><Text fontSize="11px" fontWeight="700" color={subColor}>Loại phòng</Text></Flex>
-                  <Text fontSize="15px" fontWeight="700" color={textColor}>{roomData.RoomType || "Standard"}</Text>
-                </Box>
-                <Box p="14px 16px" borderRadius="12px" bg={detailBg} border={`1px solid ${border}`}>
-                  <Flex align="center" gap="8px" mb="6px"><Icon as={FaChair} boxSize="16px" color={accentColor} /><Text fontSize="11px" fontWeight="700" color={subColor}>Tổng số ghế</Text></Flex>
-                  <Text fontSize="15px" fontWeight="700" color={textColor}>{totalSeats} ghế</Text>
-                </Box>
-              </Grid>
-              <Box p="12px 16px" borderRadius="12px" bg={detailBg} border={`1px solid ${border}`}>
-                <Flex align="center" justify="space-between">
-                  <Flex align="center" gap="6px"><Icon as={MdInfo} boxSize="14px" color={subColor} /><Text fontSize="11px" fontWeight="700" color={subColor}>ID Phòng Chiếu</Text></Flex>
-                  <Text fontSize="13px" fontWeight="800" color={textColor} fontFamily="mono">{roomData.RoomId}</Text>
-                </Flex>
-              </Box>
-            </Box>
-
-            <Box flex="1">
-              <Box bg={detailBg} borderRadius="14px" border={`1px solid ${border}`} p="16px" mb="14px">
-                <Flex align="center" gap="8px" mb="12px">
-                  <Box w="28px" h="28px" borderRadius="8px" bg={darkMode ? DARK_THEME_MAIN.accent : "linear-gradient(135deg,#3b82f6,#60a5fa)"} display="flex" alignItems="center" justifyContent="center"><Icon as={FaBuilding} boxSize="14px" color="white" /></Box>
-                  <Box><Text fontSize="13px" fontWeight="800" color={textColor}>Thông Tin Rạp Chiếu</Text><Text fontSize="11px" color={subColor}>Chi tiết về rạp phim</Text></Box>
-                </Flex>
-                <Flex align="center" gap="12px" p="10px 12px" borderRadius="10px" bg={darkMode ? DARK_THEME_MAIN.cardBg : "white"} border={`1px solid ${border}`}>
-                  <Icon as={FaBuilding} boxSize="18px" color={accentColor} />
-                  <Box><Text fontSize="10px" fontWeight="700" color={subColor}>Tên rạp</Text><Text fontSize="13px" fontWeight="600" color={textColor}>{cinemaName}</Text></Box>
-                </Flex>
-              </Box>
-              <Box bg={detailBg} borderRadius="14px" border={`1px solid ${border}`} p="16px" mb="14px">
-                <Flex align="center" gap="8px" mb="12px">
-                  <Box w="28px" h="28px" borderRadius="8px" bg={darkMode ? "#6ab0ff" : "linear-gradient(135deg,#8b5cf6,#a78bfa)"} display="flex" alignItems="center" justifyContent="center"><Icon as={MdCalendarToday} boxSize="14px" color="white" /></Box>
-                  <Box><Text fontSize="13px" fontWeight="800" color={textColor}>Thông Tin Tạo</Text><Text fontSize="11px" color={subColor}>Chi tiết người tạo</Text></Box>
-                </Flex>
-                <Flex direction="column" gap="8px">
-                  <Flex align="center" gap="12px" p="10px 12px" borderRadius="10px" bg={darkMode ? DARK_THEME_MAIN.cardBg : "white"} border={`1px solid ${border}`}>
-                    <Icon as={MdPerson} boxSize="18px" color={darkMode ? "#6ab0ff" : "#8b5cf6"} />
-                    <Box><Text fontSize="10px" fontWeight="700" color={subColor}>Người tạo</Text><Text fontSize="13px" fontWeight="600" color={textColor}>{roomData.CreatedBy || "N/A"}</Text></Box>
-                  </Flex>
-                  <Flex align="center" gap="12px" p="10px 12px" borderRadius="10px" bg={darkMode ? DARK_THEME_MAIN.cardBg : "white"} border={`1px solid ${border}`}>
-                    <Icon as={MdCalendarToday} boxSize="18px" color={darkMode ? "#6ab0ff" : "#8b5cf6"} />
-                    <Box><Text fontSize="10px" fontWeight="700" color={subColor}>Ngày tạo</Text><Text fontSize="13px" fontWeight="600" color={textColor}>{roomData.CreatedAt ? new Date(roomData.CreatedAt).toLocaleDateString("vi-VN") : "N/A"}</Text></Box>
-                  </Flex>
-                </Flex>
-              </Box>
-            </Box>
-          </Flex>
-        </Box>
+      {/* Tiêu đề */}
+      <Box mb="22px">
+        <Flex align="center" gap="14px" wrap="wrap">
+          <Text fontSize={{ base: "26px", md: "36px" }} fontWeight="800" letterSpacing="-1px" lineHeight="1.12" color={t.text}>{roomData.Name}</Text>
+          <Pill color={status.color}>{status.label}</Pill>
+        </Flex>
+        <Text mt="8px" fontSize="14px" color={t.sub}>{cinemaName} · {roomType} · {totalSeats} ghế</Text>
       </Box>
 
-      {/* SEAT MAP */}
-      <Box bg={bg} borderRadius="16px" border={`1px solid ${border}`} boxShadow={darkMode ? `0 1px 4px ${DARK_THEME_MAIN.accentShadow}` : "0 1px 4px rgba(0,0,0,0.04)"} p="20px" mb="16px" sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-        <Flex align="center" gap="8px" mb="16px"><Icon as={MdChair} boxSize="18px" color={accentColor} /><Text fontSize="15px" fontWeight="800" color={textColor}>Sơ đồ ghế ngồi</Text></Flex>
-        <SeatMap seatsByRow={seatsByRow} seatStats={seatStats} roomName={roomData.Name} />
-      </Box>
-
-      {/* MAINTENANCE ALERT */}
+      {/* Cảnh báo bảo trì */}
       {isMaintenance && (
-        <Box mt="4" p="4" borderRadius="12px" bg={darkMode ? "#7f1d1d" : "#fef2f2"} border={`1px solid ${darkMode ? "#991b1b" : "#fca5a5"}`}>
-          <Flex align="center" gap="3">
-            <Icon as={MdBuild} boxSize="20px" color={darkMode ? "#f87171" : "#dc2626"} />
-            <Box>
-              <Text fontSize="14px" fontWeight="700" color={darkMode ? "#f87171" : "#dc2626"}>Phòng đang bảo trì</Text>
-              <Text fontSize="12px" color={darkMode ? "#fca5a5" : "#991b1b"}>Phòng này không nhận suất chiếu mới. Nhấn "Kích hoạt phòng" để đưa vào hoạt động trở lại.</Text>
-            </Box>
-          </Flex>
-        </Box>
+        <Flex gap="12px" p="14px 18px" mb="20px" borderRadius="12px" bg="#f59e0b14" border="1px solid #f59e0b55" align="flex-start">
+          <Icon as={MdWarningAmber} boxSize="22px" color="#f59e0b" mt="1px" />
+          <Box>
+            <Text fontSize="14px" fontWeight="700" color={t.text}>Phòng đang bảo trì</Text>
+            <Text fontSize="13px" color={t.sub} mt="2px">
+              Phòng này không nhận suất chiếu mới. Bấm "Kích hoạt phòng" để đưa phòng vào hoạt động trở lại.
+            </Text>
+          </Box>
+        </Flex>
       )}
+
+      {/* Thông tin chính */}
+      <Box bg={t.card} border="1px solid" borderColor={t.border} borderRadius="14px" mb="20px" overflow="hidden">
+        <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(4, 1fr)" }}>
+          <Stat t={t} first icon={MdEventSeat} label="Tổng số ghế" value={totalSeats} sub={brokenOff ? `${brokenOff} ghế hỏng / không dùng` : "Tất cả hoạt động"} />
+          <Stat t={t} icon={MdViewModule} label="Sơ đồ" value={`${rowCount} × ${colCount}`} sub="hàng × cột tối đa" />
+          <Stat t={t} icon={MdMeetingRoom} label="Loại phòng" value={roomType} />
+          <Stat t={t} icon={MdLocalMovies} label="Rạp" value={cinemaName || "—"} />
+        </Grid>
+      </Box>
+
+      <Grid templateColumns={{ base: "1fr", xl: "1fr 360px" }} gap="20px" alignItems="start">
+        {/* Cột trái: sơ đồ ghế */}
+        <Card t={t} title="Sơ đồ ghế ngồi"
+          right={<Text fontSize="13px" color={t.sub} sx={NUM}>{total} ghế</Text>}>
+          <SeatMap seatsByRow={seatsByRow} typeCounts={typeCounts} t={t} />
+        </Card>
+
+        {/* Cột phải */}
+        <Flex direction="column" gap="20px">
+          <Card t={t} title="Thuộc tính">
+            <Prop t={t} label="Mã phòng">
+              <Text fontSize="13.5px" fontWeight="600" color={t.text} fontFamily="mono">#{roomData.RoomId}</Text>
+              <Tooltip label="Sao chép mã phòng" hasArrow>
+                <IconButton aria-label="Sao chép" size="xs" variant="ghost" color={t.sub} _hover={{ bg: t.hover, color: t.text }}
+                  icon={<Icon as={MdContentCopy} boxSize="14px" />} onClick={() => copy(roomData.RoomId, "mã phòng")} />
+              </Tooltip>
+            </Prop>
+            <Prop t={t} label="Rạp"><Text fontSize="13.5px" fontWeight="600" color={t.text}>{cinemaName || "—"}</Text></Prop>
+            <Prop t={t} label="Loại phòng"><Text fontSize="13.5px" fontWeight="600" color={t.text}>{roomType}</Text></Prop>
+            <Prop t={t} label="Trạng thái" last><Text fontSize="13.5px" fontWeight="700" color={status.color}>{status.label}</Text></Prop>
+          </Card>
+
+          <Card t={t} title="Phân bổ loại ghế">
+            {total === 0 ? (
+              <Text fontSize="14px" color={t.sub}>Chưa có dữ liệu ghế.</Text>
+            ) : (
+              <>
+                <Flex h="10px" borderRadius="full" overflow="hidden" bg={t.track} mb="16px">
+                  {Object.keys(SEAT_TYPES).filter((k) => typeCounts[k] > 0).map((k) => (
+                    <Box key={k} h="100%" w={`${(typeCounts[k] / total) * 100}%`} bg={SEAT_TYPES[k].color} />
+                  ))}
+                </Flex>
+                {Object.keys(SEAT_TYPES).filter((k) => typeCounts[k] > 0).map((k, i, arr) => (
+                  <Flex key={k} align="center" justify="space-between" py="9px" borderBottom={i < arr.length - 1 ? "1px solid" : "none"} borderColor={t.border}>
+                    <Flex align="center" gap="9px">
+                      <Box w="10px" h="10px" borderRadius="3px" bg={SEAT_TYPES[k].color} />
+                      <Text fontSize="13.5px" color={t.text}>{SEAT_TYPES[k].label}</Text>
+                    </Flex>
+                    <Text fontSize="13.5px" fontWeight="700" color={t.text} sx={NUM}>
+                      {typeCounts[k]} <Text as="span" fontWeight="500" color={t.sub}>· {Math.round((typeCounts[k] / total) * 100)}%</Text>
+                    </Text>
+                  </Flex>
+                ))}
+              </>
+            )}
+          </Card>
+
+          <Card t={t} title="Thông tin tạo">
+            <Prop t={t} label="Người tạo"><Text fontSize="13.5px" fontWeight="600" color={t.text}>{roomData.CreatedBy || "N/A"}</Text></Prop>
+            <Prop t={t} label="Ngày tạo" last><Text fontSize="13.5px" fontWeight="600" color={t.text} sx={NUM}>{formatDateTime(roomData.CreatedAt)}</Text></Prop>
+          </Card>
+        </Flex>
+      </Grid>
     </Box>
   );
 };

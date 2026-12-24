@@ -1,5 +1,3 @@
-
-
 import { useState } from "react";
 import {
   Box, Flex, Text, Button, Icon, Input, Select, SimpleGrid,
@@ -15,7 +13,7 @@ import { FilterDrawer } from "./FilterDrawer";
 import { fadeUp, fadeIn, shimmer } from "./shared/animations";
 import { STATUS_OPTS, REGION_OPTS } from "../constants";
 
-export function NhaPhatHanhList({ 
+export function NhaPhatHanhList({
   distributors, loading, onAdd, onView, onEdit, onDelete,
   filterStatus, setFilterStatus, filterRegion, setFilterRegion,
   search, setSearch, counts, totalMovies
@@ -62,8 +60,8 @@ export function NhaPhatHanhList({
 
   return (
     <>
-      <ConfirmDeleteModal 
-        isOpen={isDeleteOpen} 
+      <ConfirmDeleteModal
+        isOpen={isDeleteOpen}
         onClose={onDeleteClose}
         onConfirm={handleDeleteConfirm}
         distributor={deleteTarget}
@@ -85,23 +83,21 @@ export function NhaPhatHanhList({
         direction={{ base: "column", md: "row" }} mb="20px" gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="12px" mb="4px">
-            <Box w="42px" h="42px" borderRadius="13px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 4px 14px rgba(249,115,22,0.4)"
-            >
-              <Icon as={FaBuilding} boxSize="17px" color="white" />
-            </Box>
-            <Text fontSize={{ base: "22px", md: "27px" }} fontWeight="800" color={titleColor} letterSpacing="-0.6px">
-              Nhà phát hành
-            </Text>
-          </Flex>
-          <Text color={subColor} fontSize="13px" pl="54px">
+          <Text
+            fontSize={{ base: "22px", md: "27px" }}
+            fontWeight="800"
+            color={titleColor}
+            letterSpacing="-0.6px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Nhà phát hành
+          </Text>
+          <Text color={subColor} fontSize="13px" lineHeight="1.4">
             Quản lý danh sách nhà phát hành phim trong nước &amp; quốc tế
           </Text>
         </Box>
-        <Button 
+        <Button
           h="42px" px="22px" borderRadius="11px" fontWeight="700" fontSize="13px"
           bg="linear-gradient(135deg, #f97316, #fb923c)" color="white"
           boxShadow="0 4px 14px rgba(249,115,22,0.35)"

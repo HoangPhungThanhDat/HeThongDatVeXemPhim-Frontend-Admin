@@ -70,7 +70,6 @@ export default function Hotrokhachhang() {
   const textPrimary = isDark ? DARK_THEME.text : "#0f172a";
   const textMuted = isDark ? DARK_THEME.textSecondary : "#64748b";
   const bgCard = isDark ? DARK_THEME.cardBg : "white";
-  const bgPage = isDark ? DARK_THEME.bg : "#f8fafc";
   const borderCard = isDark ? DARK_THEME.border : "#f1f5f9";
 
   const {
@@ -108,7 +107,7 @@ export default function Hotrokhachhang() {
   // ── DETAIL VIEW ──
   if (view === "detail" && selectedContact) {
     return (
-      <Box pt={{ base: "120px", md: "80px" }} bg={bgPage} minH="100vh" px="6px">
+      <Box pt={{ base: "120px", md: "80px" }} px="6px">
         <ContactDetail
           contact={selectedContact}
           onBack={goBack}
@@ -124,7 +123,7 @@ export default function Hotrokhachhang() {
   // ── PROCESS VIEW ──
   if (view === "process" && selectedContact) {
     return (
-      <Box pt={{ base: "120px", md: "80px" }} bg={bgPage} minH="100vh" px="6px">
+      <Box pt={{ base: "120px", md: "80px" }} px="6px">
         <ContactProcess
           contact={selectedContact}
           onBack={() => setView("detail")}
@@ -146,7 +145,7 @@ export default function Hotrokhachhang() {
 
   // ── LIST VIEW ──
   return (
-    <Box pt={{ base: "120px", md: "80px" }} bg={bgPage} minH="100vh" px="6px">
+    <Box pt={{ base: "120px", md: "80px" }} px="6px">
       {/* Header */}
       <Flex
         justify="space-between"
@@ -156,20 +155,14 @@ export default function Hotrokhachhang() {
         gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box
-              w={{ base: "34px", md: "38px" }}
-              h={{ base: "34px", md: "38px" }}
-              borderRadius="11px"
-              bg={gradientBg}
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow={`0 4px 12px ${accentShadow}`}
+          <Flex align="center" gap="8px" mb="2px" flexWrap="wrap">
+            <Text
+              fontSize={{ base: "20px", md: "26px" }}
+              fontWeight="800"
+              color={textPrimary}
+              letterSpacing="-0.5px"
+              lineHeight="1.2"
             >
-              <Icon as={FaHeadset} boxSize={{ base: "14px", md: "16px" }} color="white" />
-            </Box>
-            <Text fontSize={{ base: "20px", md: "26px" }} fontWeight="800" color={textPrimary} letterSpacing="-0.5px">
               Hỗ trợ khách hàng
             </Text>
             {stats.pending > 0 && (
@@ -178,7 +171,7 @@ export default function Hotrokhachhang() {
               </Box>
             )}
           </Flex>
-          <Text color={textMuted} fontSize="12px" pl={{ base: "44px", md: "48px" }}>
+          <Text color={textMuted} fontSize="12px" lineHeight="1.4">
             Quản lý yêu cầu, phản hồi và khiếu nại của khách hàng
           </Text>
         </Box>

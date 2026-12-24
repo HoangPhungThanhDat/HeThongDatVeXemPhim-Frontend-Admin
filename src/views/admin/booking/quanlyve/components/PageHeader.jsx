@@ -48,28 +48,26 @@ export const PageHeader = ({
         mb="16px"
         sx={{ animation: `fadeUp .4s ease both` }}
       >
-        <Flex align="center" gap="10px">
-          <Box
-            w={{ base: "36px", md: "38px" }}
-            h={{ base: "36px", md: "38px" }}
-            borderRadius="11px"
-            bg={`linear-gradient(135deg,${OR},${OR})`}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            boxShadow={`0 4px 12px ${ORSW}`}
+        <Box>
+          <Text
+            fontSize={{ base: "20px", md: "26px" }}
+            fontWeight="800"
+            color={textColor}
+            letterSpacing="-.5px"
+            lineHeight="1.2"
+            mb="2px"
           >
-            <Icon as={FaTicketAlt} boxSize={{ base: "14px", md: "16px" }} color="white" />
-          </Box>
-          <Box>
-            <Text fontSize={{ base: "20px", md: "26px" }} fontWeight="800" color={textColor} letterSpacing="-.5px">
-              Quản lý vé
-            </Text>
-            <Text color={textSecondary} fontSize={{ base: "11px", md: "13px" }} display={{ base: "none", md: "block" }}>
-              Tra cứu và quản lý vé đã bán theo suất chiếu và khách hàng
-            </Text>
-          </Box>
-        </Flex>
+            Quản lý vé
+          </Text>
+          <Text
+            color={textSecondary}
+            fontSize={{ base: "11px", md: "13px" }}
+            lineHeight="1.4"
+            display={{ base: "none", md: "block" }}
+          >
+            Tra cứu và quản lý vé đã bán theo suất chiếu và khách hàng
+          </Text>
+        </Box>
 
         <Flex gap="8px" align="center">
           <Button

@@ -1,15 +1,27 @@
 import React from 'react';
 import { Icon } from '@chakra-ui/react';
 import {
-  MdHome, MdLock, MdMovie, MdSupportAgent, MdSchedule,
-  MdConfirmationNumber, MdBarChart, MdCampaign, MdLocalMovies, MdEventSeat,
-  MdPayment, MdPeople, MdTheaters, MdSettings, MdImage,
-  MdArticle, MdCardGiftcard, MdCategory, MdPeopleAlt, MdBusiness,
-  MdRateReview, MdLocalActivity, MdHistory, MdMoneyOff, MdGroup, MdWorkspacePremium,
-  MdFavorite, MdNotifications, MdStore, MdMeetingRoom, MdChair,
-  MdAccountCircle, MdTune, MdAnalytics, MdFastfood, MdReceipt,
-  MdCalendarToday, MdDateRange, MdPlaylistAddCheck,
-  MdNewReleases, MdAdminPanelSettings, MdAdd,
+  // Navigation & Dashboard
+  MdSpaceDashboard, MdInsights, MdTrendingUp, MdBarChart,
+  // Auth & Security
+  MdLock, MdAdminPanelSettings,
+  // Movie & Catalog
+  MdMovieFilter, MdMovie, MdCategory, MdBusiness, MdRecentActors,
+  // Cinema
+  MdTheaters, MdStore, MdMeetingRoom, MdChair, MdEventSeat,
+  MdSchedule, MdCalendarToday, MdEventRepeat,
+  // Booking
+  MdReceiptLong, MdConfirmationNumber, MdShoppingCart, MdPlaylistAddCheck,
+  MdAddCircleOutline,
+  // Marketing
+  MdCampaign, MdImage, MdLocalOffer, MdCardGiftcard, MdArticle,
+  // Payment
+  MdAccountBalanceWallet, MdHistory, MdFastfood, MdMoneyOff,
+  // Users & CSKH
+  MdManageAccounts, MdPeople, MdWorkspacePremium, MdRateReview,
+  MdFavorite, MdNotificationsActive, MdSupportAgent,
+  // System
+  MdSettings, MdAccountCircle, MdTune, MdDescription,
 } from 'react-icons/md';
 
 // ─── AUTH ────────────────────────────────────────────────────────
@@ -63,10 +75,24 @@ import LogHeThong from 'views/admin/report/nhatkyhethong';
 // ─── SYSTEM ──────────────────────────────────────────────────────
 import Profile from 'views/admin/system/profile';
 
-// Helper cho icon gọn hơn
-const icon = (IconComponent) => (
-  <Icon as={IconComponent} width="20px" height="20px" color="inherit" />
+/**
+ * Helper tạo icon đồng bộ kích thước & căn giữa.
+ * - Menu cha : 20px (nổi bật)
+ * - Menu con : 18px (phân cấp thị giác)
+ */
+const icon = (IconComponent, size = '20px') => (
+  <Icon
+    as={IconComponent}
+    width={size}
+    height={size}
+    color="inherit"
+    display="flex"
+    alignItems="center"
+    justifyContent="center"
+  />
 );
+
+const subIcon = (IconComponent) => icon(IconComponent, '18px');
 
 const routes = [
   // ─── AUTH (ẩn) ─────────────────────────────────────────────────
@@ -95,40 +121,40 @@ const routes = [
     name: 'Tổng quan',
     layout: '/admin',
     path: '/home',
-    icon: icon(MdHome),
+    icon: icon(MdSpaceDashboard),
     component: <MainDashboard />,
   },
 
   {
     name: 'Quản lý phim',
-    icon: icon(MdMovie),
+    icon: icon(MdMovieFilter),
     children: [
       {
         name: 'Phim',
         layout: '/admin',
         path: '/quan-ly-phim',
-        icon: icon(MdLocalMovies),
+        icon: subIcon(MdMovie),
         component: <Quanlyphim />,
       },
       {
         name: 'Thể loại',
         layout: '/admin',
         path: '/quan-ly-phim/the-loai',
-        icon: icon(MdCategory),
+        icon: subIcon(MdCategory),
         component: <Quanlytheloai />,
       },
       {
         name: 'Diễn viên / Đạo diễn',
         layout: '/admin',
         path: '/quan-ly-phim/dien-vien',
-        icon: icon(MdPeopleAlt),
+        icon: subIcon(MdRecentActors),
         component: <Quanlydienvien />,
       },
       {
         name: 'Nhà phát hành',
         layout: '/admin',
         path: '/quan-ly-phim/nha-phat-hanh',
-        icon: icon(MdBusiness),
+        icon: subIcon(MdBusiness),
         component: <Quanlynhaphathanh />,
       },
     ],
@@ -142,28 +168,28 @@ const routes = [
         name: 'Rạp chiếu',
         layout: '/admin',
         path: '/rap-chieu/rap',
-        icon: icon(MdStore),
+        icon: subIcon(MdStore),
         component: <Quanlyrapchieu />,
       },
       {
         name: 'Phòng chiếu',
         layout: '/admin',
         path: '/rap-chieu/phong',
-        icon: icon(MdMeetingRoom),
+        icon: subIcon(MdMeetingRoom),
         component: <Quanlyphongchieu />,
       },
       {
         name: 'Ghế ngồi',
         layout: '/admin',
         path: '/rap-chieu/ghe',
-        icon: icon(MdChair),
+        icon: subIcon(MdChair),
         component: <Quanlyghe />,
       },
       {
         name: 'Trạng thái ghế',
         layout: '/admin',
         path: '/rap-chieu/ghe-trang-thai',
-        icon: icon(MdEventSeat),
+        icon: subIcon(MdEventSeat),
         component: <Quanlytrangthaighe />,
       },
     ],
@@ -177,14 +203,14 @@ const routes = [
         name: 'Suất chiếu',
         layout: '/admin',
         path: '/lich-chieu/suat-chieu',
-        icon: icon(MdCalendarToday),
+        icon: subIcon(MdCalendarToday),
         component: <Quanlysuatchieu />,
       },
       {
         name: 'Lịch chiếu định kỳ',
         layout: '/admin',
         path: '/lich-chieu/dinh-ky',
-        icon: icon(MdDateRange),
+        icon: subIcon(MdEventRepeat),
         component: <Quanlylichchieudinhky />,
       },
     ],
@@ -192,20 +218,20 @@ const routes = [
 
   {
     name: 'Vé & Đơn hàng',
-    icon: icon(MdConfirmationNumber),
+    icon: icon(MdReceiptLong),
     children: [
       {
         name: 'Vé',
         layout: '/admin',
         path: '/ve-don-hang/ve',
-        icon: icon(MdLocalActivity),
+        icon: subIcon(MdConfirmationNumber),
         component: <Quanlyve />,
       },
       {
         name: 'Tạo vé mới',
         layout: '/admin',
         path: '/ve-don-hang/ve/tao-moi',
-        icon: icon(MdAdd),
+        icon: subIcon(MdAddCircleOutline),
         component: <TaoVeMoi />,
         hidden: true,
       },
@@ -213,14 +239,14 @@ const routes = [
         name: 'Đơn hàng',
         layout: '/admin',
         path: '/ve-don-hang/don-hang',
-        icon: icon(MdReceipt),
+        icon: subIcon(MdShoppingCart),
         component: <Quanlydonhang />,
       },
       {
         name: 'Danh sách đặt vé',
         layout: '/admin',
         path: '/ve-don-hang/danh-sach-dat-ve',
-        icon: icon(MdPlaylistAddCheck),
+        icon: subIcon(MdPlaylistAddCheck),
         component: <Quanlydatve />,
       },
     ],
@@ -239,28 +265,28 @@ const routes = [
         name: 'Banner',
         layout: '/admin',
         path: '/marketing/banner',
-        icon: icon(MdImage),
+        icon: subIcon(MdImage),
         component: <Quanlybanner />,
       },
       {
         name: 'Khuyến mãi & Sự kiện',
         layout: '/admin',
         path: '/marketing/khuyen-mai',
-        icon: icon(MdNewReleases),
+        icon: subIcon(MdLocalOffer),
         component: <Quanlykhuyenmai />,
       },
       {
         name: 'Voucher',
         layout: '/admin',
         path: '/marketing/voucher',
-        icon: icon(MdCardGiftcard),
+        icon: subIcon(MdCardGiftcard),
         component: <Quanlyvoucher />,
       },
       {
         name: 'Tin tức điện ảnh',
         layout: '/admin',
         path: '/marketing/tin-tuc',
-        icon: icon(MdArticle),
+        icon: subIcon(MdArticle),
         component: <Quanlytintuc />,
       },
     ],
@@ -268,27 +294,27 @@ const routes = [
 
   {
     name: 'Thanh toán & Sản phẩm',
-    icon: icon(MdPayment),
+    icon: icon(MdAccountBalanceWallet),
     children: [
       {
         name: 'Lịch sử thanh toán',
         layout: '/admin',
         path: '/thanh-toan/lich-su',
-        icon: icon(MdHistory),
+        icon: subIcon(MdHistory),
         component: <Quanlythanhtoan />,
       },
       {
         name: 'Combo bắp nước',
         layout: '/admin',
         path: '/thanh-toan/combo',
-        icon: icon(MdFastfood),
+        icon: subIcon(MdFastfood),
         component: <Quanlycombo />,
       },
       {
         name: 'Hoàn tiền',
         layout: '/admin',
         path: '/thanh-toan/hoan-tien',
-        icon: icon(MdMoneyOff),
+        icon: subIcon(MdMoneyOff),
         component: <MainDashboard />,
         hidden: true,
       },
@@ -297,55 +323,55 @@ const routes = [
 
   {
     name: 'Người dùng & CSKH',
-    icon: icon(MdPeople),
+    icon: icon(MdManageAccounts),
     children: [
       {
         name: 'Tài khoản',
         layout: '/admin',
         path: '/nguoi-dung/tai-khoan',
-        icon: icon(MdGroup),
+        icon: subIcon(MdPeople),
         component: <Quanlynguoidung />,
       },
       {
         name: 'Phân quyền',
         layout: '/admin',
         path: '/nguoi-dung/phan-quyen',
-        icon: icon(MdAdminPanelSettings),
+        icon: subIcon(MdAdminPanelSettings),
         component: <Quanlyphanquyen />,
       },
       {
         name: 'Hội viên',
         layout: '/admin',
         path: '/nguoi-dung/hoi-vien',
-        icon: icon(MdWorkspacePremium),
+        icon: subIcon(MdWorkspacePremium),
         component: <Quanlyhoivien />,
       },
       {
         name: 'Đánh giá phim',
         layout: '/admin',
         path: '/nguoi-dung/danh-gia',
-        icon: icon(MdRateReview),
+        icon: subIcon(MdRateReview),
         component: <Quanlydanhgia />,
       },
       {
         name: 'Danh sách yêu thích',
         layout: '/admin',
         path: '/nguoi-dung/yeu-thich',
-        icon: icon(MdFavorite),
+        icon: subIcon(MdFavorite),
         component: <Quanlydanhsachyeuthich />,
       },
       {
         name: 'Thông báo',
         layout: '/admin',
         path: '/nguoi-dung/thong-bao',
-        icon: icon(MdNotifications),
+        icon: subIcon(MdNotificationsActive),
         component: <Quanlythongbao />,
       },
       {
         name: 'Hỗ trợ khách hàng',
         layout: '/admin',
         path: '/ho-tro-khach-hang',
-        icon: icon(MdSupportAgent),
+        icon: subIcon(MdSupportAgent),
         component: <Hotrokhachhang />,
       },
     ],
@@ -358,27 +384,27 @@ const routes = [
 
   {
     name: 'Báo cáo & Thống kê',
-    icon: icon(MdAnalytics),
+    icon: icon(MdInsights),
     children: [
       {
         name: 'Thống kê doanh thu',
         layout: '/admin',
         path: '/bao-cao/thong-ke',
-        icon: icon(MdAnalytics),
+        icon: subIcon(MdTrendingUp),
         component: <Thongke />,
       },
       {
         name: 'Thống kê combo',
         layout: '/admin',
         path: '/bao-cao/thong-ke-combo',
-        icon: icon(MdBarChart),
+        icon: subIcon(MdBarChart),
         component: <Thongkecombo />,
       },
       {
         name: 'Nhật ký hoạt động',
         layout: '/admin',
         path: '/bao-cao/nhat-ky',
-        icon: icon(MdHistory),
+        icon: subIcon(MdDescription),
         component: <LogHeThong />,
       },
     ],
@@ -392,14 +418,14 @@ const routes = [
         name: 'Profile cá nhân',
         layout: '/admin',
         path: '/he-thong/profile',
-        icon: icon(MdAccountCircle),
+        icon: subIcon(MdAccountCircle),
         component: <Profile />,
       },
       {
         name: 'Cài đặt thông báo',
         layout: '/admin',
         path: '/he-thong/cai-dat',
-        icon: icon(MdTune),
+        icon: subIcon(MdTune),
         component: <MainDashboard />,
         hidden: true,
       },

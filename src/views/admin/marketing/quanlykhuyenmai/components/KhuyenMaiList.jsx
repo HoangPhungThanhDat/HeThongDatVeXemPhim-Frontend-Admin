@@ -89,19 +89,17 @@ export function KhuyenMaiList({
         direction={{ base: "column", md: "row" }} mb="22px" gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box w="38px" h="38px" borderRadius="11px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 4px 12px rgba(249,115,22,0.35)"
-            >
-              <Icon as={FaTag} boxSize="16px" color="white" />
-            </Box>
-            <Text fontSize={{ base: "20px", md: "26px" }} fontWeight="800" color={titleColor} letterSpacing="-0.5px">
-              Khuyến mãi & Sự kiện
-            </Text>
-          </Flex>
-          <Text color={subColor} fontSize="13px" pl={{ base: "0", md: "48px" }}>
+          <Text
+            fontSize={{ base: "20px", md: "26px" }}
+            fontWeight="800"
+            color={titleColor}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Khuyến mãi & Sự kiện
+          </Text>
+          <Text color={subColor} fontSize="13px" lineHeight="1.4">
             Quản lý chương trình giảm giá, ưu đãi và sự kiện chiếu phim
           </Text>
         </Box>

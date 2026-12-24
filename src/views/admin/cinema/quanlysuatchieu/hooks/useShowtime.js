@@ -27,7 +27,7 @@ export const useShowtime = () => {
       const [showtimeRes, movieRes, roomRes] = await Promise.all([
         ShowtimeApi.getPaged({
           page: targetPage,
-          limit: PAGE_SIZE,
+          limit: 500, // ✅ Tải nhiều suất để timeline/day strip đủ dữ liệu
           search,
           status: filterStatus,
         }),
@@ -70,7 +70,7 @@ export const useShowtime = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput);
-      setPage(1); // Reset về trang 1 khi tìm kiếm
+      setPage(1);
     }, 400);
     return () => clearTimeout(timer);
   }, [searchInput]);
@@ -103,20 +103,15 @@ export const useShowtime = () => {
         Price: Number(newShowtime.price),
         Status: newShowtime.status || 'Scheduled',
       };
-
       await ShowtimeApi.create(payload);
-
       Swal.fire({
         toast: true, position: 'top-end', icon: 'success',
         title: '🎉 Thêm suất chiếu thành công!',
         showConfirmButton: false, timer: 3000, timerProgressBar: true,
       });
-
       onClose();
-      
-      // ✅ SỬA LỖI: Quay về trang 1 và load lại để thấy suất chiếu mới
       setPage(1);
-      if (page === 1) fetchData(1); // Nếu đang ở trang 1 thì gọi trực tiếp vì useEffect không trigger
+      if (page === 1) fetchData(1);
       return true;
     } catch (error) {
       console.error('❌ Lỗi tạo suất chiếu:', error);
@@ -139,17 +134,14 @@ export const useShowtime = () => {
         Price: Number(editingData.price),
         Status: editingData.status,
       };
-
       await ShowtimeApi.update(editingData.showtimeId, payload);
-
       Swal.fire({
         toast: true, position: 'top-end', icon: 'success',
         title: '✅ Cập nhật thành công!',
         showConfirmButton: false, timer: 2000, timerProgressBar: true,
       });
-
       onClose();
-      fetchData(page); // Load lại trang hiện tại
+      fetchData(page);
       return true;
     } catch (error) {
       console.error('❌ Lỗi cập nhật:', error);
@@ -173,7 +165,6 @@ export const useShowtime = () => {
       confirmButtonText: 'Xóa',
       cancelButtonText: 'Hủy',
     });
-
     if (result.isConfirmed) {
       try {
         await ShowtimeApi.delete(id);
@@ -182,7 +173,6 @@ export const useShowtime = () => {
           title: '🗑️ Đã xóa thành công!',
           showConfirmButton: false, timer: 3000, timerProgressBar: true,
         });
-        // Nếu xóa suất chiếu cuối cùng của trang hiện tại, lùi về trang trước
         const isLastItemOnPage = showtimes.length === 1;
         if (isLastItemOnPage && page > 1) {
           setPage(page - 1);
@@ -210,9 +200,7 @@ export const useShowtime = () => {
   const handleToggleStatus = useCallback(async (id) => {
     const showtime = showtimes.find((s) => s.ShowtimeId === id);
     if (!showtime) return;
-
     const newStatus = showtime.Status === 'Scheduled' ? 'Cancelled' : 'Scheduled';
-
     try {
       const payload = {
         MovieId: Number(showtime.MovieId),
@@ -222,12 +210,9 @@ export const useShowtime = () => {
         Price: Number(showtime.Price),
         Status: newStatus,
       };
-
       await ShowtimeApi.update(id, payload);
-      
       setShowtimes((prev) => prev.map((s) => s.ShowtimeId === id ? { ...s, Status: newStatus } : s));
       if (selected?.ShowtimeId === id) setSelected({ ...selected, Status: newStatus });
-
       Swal.fire({
         toast: true, position: 'top-end', icon: 'success',
         title: `✅ Đã ${newStatus === 'Scheduled' ? 'kích hoạt' : 'hủy'}!`,

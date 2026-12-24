@@ -1,146 +1,54 @@
-// src/views/admin/quanlysuatchieu/components/CloneWeekModal.jsx
-
 import React, { useState } from "react";
 import {
-  Box, Text, Button, Flex, Icon, Modal, ModalOverlay,
-  ModalContent, ModalBody, Input, FormLabel,
+  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
+  Box, Input, Button, FormLabel, Text, Icon, Flex,
 } from "@chakra-ui/react";
-import {
-  MdContentCopy, MdCalendarToday, MdInfoOutline, MdClose,
-} from "react-icons/md";
-import { scaleIn, shimmer } from "./shared/animations";
-import { inputStyle } from "./FormField";
+import { MdContentCopy, MdClose } from "react-icons/md";
+import { useT, ACCENT } from "./theme";
 
-export const CloneWeekModal = ({ isOpen, onClose, onClone, isDark }) => {
-  const [targetWeek, setTargetWeek] = useState("");
-  const styles = inputStyle(isDark);
+export const CloneWeekModal = ({ isOpen, onClose, onClone }) => {
+  const t = useT();
+  const [sourceDate, setSourceDate] = useState("");
+  const [targetDate, setTargetDate] = useState("");
+
+  const field = {
+    h: "42px", fontSize: "14px", borderRadius: "10px", bg: t.input, color: t.text,
+    borderColor: t.border, _focus: { borderColor: ACCENT, boxShadow: `0 0 0 3px ${ACCENT}22` },
+  };
+  const canClone = sourceDate && targetDate;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered motionPreset="none">
-      <ModalOverlay
-        bg={isDark ? "rgba(0,0,0,0.8)" : "rgba(15,23,42,0.6)"}
-        backdropFilter="blur(10px)"
-      />
-      <ModalContent
-        borderRadius="20px"
-        border={isDark ? "1px solid #4a5568" : "1px solid #e2e8f0"}
-        bg={isDark ? "#1a202c" : "#ffffff"}
-        boxShadow="0 32px 80px rgba(0,0,0,0.2)"
-        sx={{ animation: `${scaleIn} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both` }}
-        maxW="500px"
-      >
-        <Box
-          h="3px"
-          bg="linear-gradient(90deg, #f97316, #fbbf24, #f97316)"
-          bgSize="200% 100%"
-          sx={{ animation: `${shimmer} 3s linear infinite` }}
-        />
-        <ModalBody p="30px">
-          <Flex align="center" gap="12px" mb="20px">
-            <Box
-              w="40px"
-              h="40px"
-              borderRadius="12px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 16px rgba(249,115,22,0.35)"
-            >
-              <Icon as={MdContentCopy} boxSize="18px" color="white" />
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered>
+      <ModalOverlay bg="rgba(15,23,42,0.55)" backdropFilter="blur(4px)" />
+      <ModalContent bg={t.card} borderRadius="16px" border="1px solid" borderColor={t.border}>
+        <ModalHeader color={t.text} fontSize="17px" fontWeight="800" borderBottom="1px solid" borderColor={t.border}>
+          Nhân bản lịch tuần
+        </ModalHeader>
+        <ModalCloseButton color={t.sub} />
+        <ModalBody py="20px">
+          <Text fontSize="13px" color={t.sub} mb="16px">
+            Sao chép toàn bộ suất chiếu từ tuần nguồn sang tuần đích. Suất trùng giờ sẽ được cảnh báo.
+          </Text>
+          <Flex direction={{ base: "column", md: "row" }} gap="12px" align="flex-end">
+            <Box flex="1" w="100%">
+              <FormLabel fontSize="12px" fontWeight="700" color={t.sub} mb="6px">Tuần nguồn (chọn 1 ngày)</FormLabel>
+              <Input {...field} type="date" value={sourceDate} onChange={(e) => setSourceDate(e.target.value)} />
             </Box>
-            <Box>
-              <Text fontSize="17px" fontWeight="800" color={isDark ? "#f7fafc" : "#0f172a"}>
-                Nhân bản lịch tuần
-              </Text>
-              <Text fontSize="12px" color={isDark ? "#718096" : "#94a3b8"}>
-                Sao chép lịch tuần hiện tại sang tuần mới
-              </Text>
+            <Text fontSize="20px" color={t.sub} pb="10px" display={{ base: "none", md: "block" }}>→</Text>
+            <Box flex="1" w="100%">
+              <FormLabel fontSize="12px" fontWeight="700" color={t.sub} mb="6px">Tuần đích (chọn 1 ngày)</FormLabel>
+              <Input {...field} type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
             </Box>
-          </Flex>
-
-          <Box mb="24px">
-            <FormLabel
-              fontSize="10.5px"
-              fontWeight="800"
-              letterSpacing="0.9px"
-              textTransform="uppercase"
-              color={isDark ? "#a0aec0" : "#64748b"}
-              mb="7px"
-              display="flex"
-              alignItems="center"
-              gap="6px"
-            >
-              <Icon as={MdCalendarToday} boxSize="10px" color="#f97316" />
-              Tuần đích (tuần bắt đầu)
-            </FormLabel>
-            <Input
-              {...styles}
-              type="date"
-              value={targetWeek}
-              onChange={e => setTargetWeek(e.target.value)}
-              placeholder="Chọn ngày bắt đầu tuần"
-            />
-          </Box>
-
-          <Box
-            p="12px 16px"
-            borderRadius="10px"
-            bg={isDark ? "#2d3748" : "#fffbeb"}
-            border={isDark ? "1px solid #4a5568" : "1px solid #fed7aa"}
-            mb="24px"
-          >
-            <Flex gap="8px" align="flex-start">
-              <Icon as={MdInfoOutline} boxSize="16px" color="#f97316" mt="1px" />
-              <Text fontSize="12px" color={isDark ? "#a0aec0" : "#92400e"}>
-                Sẽ sao chép tất cả suất chiếu từ tuần hiện tại sang tuần mới.
-                Giữ nguyên phim, phòng, giờ chiếu và cập nhật ngày chiếu mới.
-              </Text>
-            </Flex>
-          </Box>
-
-          <Flex gap="10px">
-            <Button
-              flex="1"
-              h="44px"
-              variant="ghost"
-              color={isDark ? "#a0aec0" : "#64748b"}
-              border={isDark ? "1.5px solid #4a5568" : "1.5px solid #e2e8f0"}
-              borderRadius="10px"
-              fontWeight="600"
-              fontSize="13px"
-              _hover={{ bg: isDark ? "#2d3748" : "#f8fafc" }}
-              onClick={onClose}
-            >
-              Hủy
-            </Button>
-            <Button
-              flex="1"
-              h="44px"
-              borderRadius="10px"
-              fontWeight="700"
-              fontSize="13px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              color="white"
-              boxShadow="0 4px 16px rgba(249,115,22,0.35)"
-              _hover={{
-                boxShadow: "0 8px 24px rgba(249,115,22,0.45)",
-                transform: "translateY(-1px)"
-              }}
-              _active={{ transform: "translateY(0)" }}
-              transition="all 0.2s"
-              leftIcon={<Icon as={MdContentCopy} />}
-              isDisabled={!targetWeek}
-              onClick={() => {
-                onClone(targetWeek);
-                setTargetWeek("");
-                onClose();
-              }}
-            >
-              Nhân bản
-            </Button>
           </Flex>
         </ModalBody>
+        <ModalFooter borderTop="1px solid" borderColor={t.border} gap="8px">
+          <Button variant="ghost" color={t.sub} leftIcon={<Icon as={MdClose} />} onClick={onClose}>Hủy</Button>
+          <Button bg={ACCENT} color="white" _hover={{ bg: "#ea580c" }} leftIcon={<Icon as={MdContentCopy} />}
+            isDisabled={!canClone}
+            onClick={() => { onClone?.({ sourceDate, targetDate }); onClose(); }}>
+            Nhân bản
+          </Button>
+        </ModalFooter>
       </ModalContent>
     </Modal>
   );

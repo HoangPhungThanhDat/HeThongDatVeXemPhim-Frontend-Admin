@@ -50,12 +50,11 @@ export default function QuanLyCombo() {
   const [showFilter, setShowFilter] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  
+
   const { isOpen: isDetailOpen, onOpen: onDetailOpen, onClose: onDetailClose } = useDisclosure();
   const [detailCombo, setDetailCombo] = useState(null);
 
   // ✅ Sử dụng useColorModeValue thay vì DARK trực tiếp
-  const bg = useColorModeValue("#f5f5f2", "#0a1628");
   const cardBg = useColorModeValue("white", "#0f1f3a");
   const ink = useColorModeValue("#0f172a", "#e8f4f8");
   const ink3 = useColorModeValue("#64748b", "#88b4d8");
@@ -76,7 +75,7 @@ export default function QuanLyCombo() {
   // ── FORM VIEW ──
   if (view === "add" || view === "edit") {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+      <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
         <ComboForm
           combo={view === "edit" ? combos.find((c) => c.id === selected?.id) : null}
           isAdd={view === "add"}
@@ -94,7 +93,7 @@ export default function QuanLyCombo() {
 
   // ── LIST VIEW ──
   return (
-    <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+    <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
       {/* Delete Modal */}
       <DeleteModal
         isOpen={isDeleteOpen}
@@ -305,24 +304,17 @@ export default function QuanLyCombo() {
         gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box
-              w="38px"
-              h="38px"
-              borderRadius="11px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 12px rgba(249,115,22,0.35)"
-            >
-              <Icon as={FaCoffee} boxSize="16px" color="white" />
-            </Box>
-            <Text fontSize={{ base: "22px", md: "26px" }} fontWeight="800" color={ink} letterSpacing="-0.5px">
-              Combo Bắp Nước
-            </Text>
-          </Flex>
-          <Text color={isDark ? ink4 : "#94a3b8"} fontSize="13px" pl="48px">
+          <Text
+            fontSize={{ base: "22px", md: "26px" }}
+            fontWeight="800"
+            color={ink}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Combo Bắp Nước
+          </Text>
+          <Text color={isDark ? ink4 : "#94a3b8"} fontSize="13px" lineHeight="1.4">
             Tạo và quản lý các gói combo bắp nước cho hệ thống đặt vé
           </Text>
         </Box>
@@ -621,7 +613,7 @@ export default function QuanLyCombo() {
             borderTop={isDark ? `1px solid ${ink5}` : "1px solid #f8fafc"}
           >
             <Text fontSize="12px" color={isDark ? ink4 : "#94a3b8"}>
-              Hiển thị <strong color={ink}>{filtered.length}</strong> / {combos.length} combo ·{" "}
+              Hiển thị <strong style={{ color: ink }}>{filtered.length}</strong> / {combos.length} combo ·{" "}
               <Text as="span" color="#10b981" fontWeight="700">{stats.active} đang bán</Text>,{" "}
               <Text as="span" color="#6b7280" fontWeight="700">{stats.hidden} đã tắt</Text>
             </Text>

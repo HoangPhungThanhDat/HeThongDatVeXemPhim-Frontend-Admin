@@ -223,33 +223,17 @@ export function BannerList({
         gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box
-              w={{ base: '34px', md: '38px' }}
-              h={{ base: '34px', md: '38px' }}
-              borderRadius="11px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 12px rgba(249,115,22,0.35)"
-            >
-              <Icon
-                as={MdImage}
-                boxSize={{ base: '14px', md: '16px' }}
-                color="white"
-              />
-            </Box>
-            <Text
-              fontSize={{ base: '22px', md: '26px' }}
-              fontWeight="800"
-              color={titleColor}
-              letterSpacing="-0.5px"
-            >
-              Quản lý Banner
-            </Text>
-          </Flex>
-          <Text color={subColor} fontSize="13px" pl="44px">
+          <Text
+            fontSize={{ base: '22px', md: '26px' }}
+            fontWeight="800"
+            color={titleColor}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý Banner
+          </Text>
+          <Text color={subColor} fontSize="13px" lineHeight="1.4">
             Quản lý banner trang chủ – thứ tự, hẹn giờ, liên kết
           </Text>
         </Box>

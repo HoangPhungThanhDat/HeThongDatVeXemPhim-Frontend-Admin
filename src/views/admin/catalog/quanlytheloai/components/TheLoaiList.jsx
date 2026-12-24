@@ -1,5 +1,3 @@
-
-
 import { useState } from "react";
 import {
   Box, Flex, Text, Button, Icon, Input, SimpleGrid,
@@ -14,7 +12,7 @@ import { FilterDrawer } from "./FilterDrawer";
 import { fadeUp, fadeIn, slideDown, shimmer } from "./shared/animations";
 import { STATUS_OPTS } from "../constants";
 
-export function TheLoaiList({ 
+export function TheLoaiList({
   genres, loading, onAdd, onView, onEdit, onDelete, onToggle,  // ✅ Thêm onView
   filterStatus, setFilterStatus, search, setSearch, counts
 }) {
@@ -64,8 +62,8 @@ export function TheLoaiList({
 
   return (
     <>
-      <ConfirmDeleteModal 
-        isOpen={isDeleteOpen} 
+      <ConfirmDeleteModal
+        isOpen={isDeleteOpen}
         onClose={onDeleteClose}
         onConfirm={handleDeleteConfirm}
         genre={deleteTarget}
@@ -85,23 +83,19 @@ export function TheLoaiList({
         direction={{ base: "column", md: "row" }} mb="20px" gap="14px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="12px" mb="5px">
-            <Box w="42px" h="42px" borderRadius="13px"
-              bg="linear-gradient(135deg, #f97316, #fbbf24)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 6px 16px rgba(249,115,22,0.4)"
-            >
-              <Icon as={FaLayerGroup} boxSize="17px" color="white" />
-            </Box>
-            <Box>
-              <Text fontSize={{ base: "22px", md: "27px" }} fontWeight="900" color={titleColor} letterSpacing="-0.6px">
-                Quản lý thể loại
-              </Text>
-              <Text color={subColor} fontSize="12.5px">
-                Phân loại và tổ chức danh mục phim trong hệ thống
-              </Text>
-            </Box>
-          </Flex>
+          <Text
+            fontSize={{ base: "22px", md: "27px" }}
+            fontWeight="900"
+            color={titleColor}
+            letterSpacing="-0.6px"
+            lineHeight="1.2"
+            mb="3px"
+          >
+            Quản lý thể loại
+          </Text>
+          <Text color={subColor} fontSize="12.5px" lineHeight="1.4">
+            Phân loại và tổ chức danh mục phim trong hệ thống
+          </Text>
         </Box>
         <Button
           h="42px" px="22px" borderRadius="11px" fontWeight="700" fontSize="13px"

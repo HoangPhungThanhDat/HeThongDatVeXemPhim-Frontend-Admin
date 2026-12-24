@@ -49,7 +49,6 @@ export default function QuanLyRap() {
 
   const deleteDialog = useDisclosure();
 
-  const bg = useColorModeValue("#f8fafc", "#0f172a");
   const border = useColorModeValue("#f1f5f9", "#334155");
   const textColor = useColorModeValue("#0f172a", "#f1f5f9");
   const subColor = useColorModeValue("#64748b", "#94a3b8");
@@ -127,7 +126,7 @@ export default function QuanLyRap() {
   // ── ADD VIEW ──
   if (view === "add") {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px="6px">
+      <Box pt={{ base: "100px", md: "80px" }} px="6px">
         <AddCinemaPage
           onCancel={() => { setView("list"); setSelected(null); }}
           onSave={onSaveCinema}
@@ -141,7 +140,7 @@ export default function QuanLyRap() {
   // ── DETAIL VIEW ──
   if (view === "detail" && selected) {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px="6px">
+      <Box pt={{ base: "100px", md: "80px" }} px="6px">
         <CinemaDetail
           cinema={cinemas.find((c) => c.CinemaId === selected.CinemaId) || selected}
           onBack={() => { setView("list"); setSelected(null); }}
@@ -160,7 +159,7 @@ export default function QuanLyRap() {
   // ── EDIT VIEW ──
   if (view === "edit" && selected) {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px="6px">
+      <Box pt={{ base: "100px", md: "80px" }} px="6px">
         <CinemaForm
           cinema={cinemas.find((c) => c.CinemaId === selected.CinemaId) || selected}
           onCancel={() => setView("detail")}
@@ -174,7 +173,7 @@ export default function QuanLyRap() {
 
   // ── LIST VIEW ──
   return (
-    <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px="6px">
+    <Box pt={{ base: "100px", md: "80px" }} px="6px">
       {/* Delete Dialog */}
       <DeleteConfirmDialog
         isOpen={deleteDialog.isOpen}
@@ -187,18 +186,17 @@ export default function QuanLyRap() {
       <Flex justify="space-between" align={{ base: "start", md: "center" }}
         direction={{ base: "column", md: "row" }} mb="20px" gap="12px">
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box w="40px" h="40px" borderRadius="12px"
-              bg="linear-gradient(135deg,#f97316,#fb923c)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 4px 14px rgba(249,115,22,0.38)">
-              <Icon as={MdTheaters} boxSize="18px" color="white" />
-            </Box>
-            <Text fontSize={{ base: "22px", md: "26px" }} fontWeight="900" color={textColor} letterSpacing="-0.5px">
-              Quản lý rạp chiếu
-            </Text>
-          </Flex>
-          <Text color={subColor} fontSize="13px" pl="50px">
+          <Text
+            fontSize={{ base: "22px", md: "26px" }}
+            fontWeight="900"
+            color={textColor}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý rạp chiếu
+          </Text>
+          <Text color={subColor} fontSize="13px" lineHeight="1.4">
             Xem và cập nhật thông tin các rạp chiếu phim
           </Text>
         </Box>
@@ -297,13 +295,13 @@ export default function QuanLyRap() {
       ) : (
         <Grid templateColumns={{ base: "1fr", md: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" }} gap="16px">
           {filtered.map((c, i) => (
-            <CinemaCard 
-              key={c.CinemaId} 
-              cinema={c} 
+            <CinemaCard
+              key={c.CinemaId}
+              cinema={c}
               index={i}
               onView={handleView}
               onEdit={handleEdit}
-              onDelete={handleDelete} 
+              onDelete={handleDelete}
             />
           ))}
         </Grid>

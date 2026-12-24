@@ -295,7 +295,7 @@ export default function TrangCaNhan() {
   // ── Error ──
   if (error) {
     return (
-      <Box pt="100px" px="20px" minH="100vh" bg={colors.bgPage}>
+      <Box pt="100px" px="20px">
         <Box
           p="30px"
           borderRadius="16px"
@@ -322,8 +322,6 @@ export default function TrangCaNhan() {
       pt={{ base: '120px', md: '80px' }}
       px={{ base: '14px', md: '20px' }}
       pb="40px"
-      bg={colors.bgPage}
-      minH="100vh"
     >
       {/* ── HERO BANNER ── */}
       <Box

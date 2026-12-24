@@ -1,5 +1,3 @@
-
-
 import React, { useState } from "react";
 import {
   Box, Flex, Text, Button, Icon, SimpleGrid,
@@ -48,7 +46,6 @@ export default function QuanLyPhanQuyen() {
   const deleteDisc = useDisclosure();
   const formDisc = useDisclosure();
 
-  const bg = useColorModeValue("#f5f5f2", DARK.bg);
   const bgCard = useColorModeValue("white", DARK.bgCard);
   const ink = useColorModeValue("#0f172a", DARK.ink);
   const ink3 = useColorModeValue("#64748b", DARK.ink3);
@@ -129,7 +126,7 @@ export default function QuanLyPhanQuyen() {
   // ── FORM VIEW ──
   if (formDisc.isOpen) {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+      <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
         <RoleForm
           role={selectedRole}
           isAdd={!selectedRole}
@@ -148,7 +145,7 @@ export default function QuanLyPhanQuyen() {
 
   // ── LIST VIEW ──
   return (
-    <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+    <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
       {/* Delete Modal */}
       <DeleteModal
         isOpen={deleteDisc.isOpen} onClose={deleteDisc.onClose}
@@ -161,20 +158,19 @@ export default function QuanLyPhanQuyen() {
         sx={{ animation: `${fadeUp} 0.4s ease both` }}
       >
         <Box>
-          <Flex align="center" gap="12px" mb="4px">
-            <Box w="42px" h="42px" borderRadius="13px"
-              bg="linear-gradient(135deg,#f97316,#fb923c)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 4px 14px rgba(249,115,22,0.38)"
-            ><Icon as={FaShieldAlt} boxSize="19px" color="white" /></Box>
-            <Box>
-              <Text fontSize={{ base: "20px", md: "24px" }} fontWeight="800"
-                color={ink} letterSpacing="-0.5px">Quản lý phân quyền</Text>
-              <Text fontSize="12px" color={isDark ? DARK.ink4 : "#94a3b8"}>
-                Quản lý vai trò và phân quyền hệ thống
-              </Text>
-            </Box>
-          </Flex>
+          <Text
+            fontSize={{ base: "20px", md: "24px" }}
+            fontWeight="800"
+            color={ink}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý phân quyền
+          </Text>
+          <Text fontSize="12px" color={isDark ? DARK.ink4 : "#94a3b8"} lineHeight="1.4">
+            Quản lý vai trò và phân quyền hệ thống
+          </Text>
         </Box>
         <Flex gap="8px" w={{ base: "100%", md: "auto" }} flexWrap="wrap"
           sx={{ animation: `${fadeIn} 0.4s ease 0.1s both` }}

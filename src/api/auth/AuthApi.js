@@ -1,4 +1,3 @@
-
 import AxiosAdmin from "api/client/AxiosAdmin";
 
 const AuthApi = {
@@ -6,7 +5,9 @@ const AuthApi = {
   // AUTHENTICATION METHODS
   // ============================================
 
-  Login: (credentials) => AxiosAdmin.post("/login", credentials),
+  // ⭐ Admin login — chỉ RoleId = 1 mới login được
+  Login: (credentials) => AxiosAdmin.post("/admin/login", credentials),
+
   Logout: () => AxiosAdmin.post("/logout"),
   LogoutAll: () => AxiosAdmin.post("/auth/logout-all"),
   Refresh: () => AxiosAdmin.post("/auth/refresh"),
@@ -14,12 +15,13 @@ const AuthApi = {
   Me: () => AxiosAdmin.get("/auth/me"),
 
   // ============================================
-  // GOOGLE OAUTH METHODS (Dùng fwd.host + localhost)
+  // GOOGLE OAUTH METHODS
   // ============================================
 
   googleLogin: () => {
-    // Chuyển sang localhost
-    window.location.href = "https://fwd.host/http://localhost/api/auth/google";
+    // ⭐ Thêm ?app=admin để backend redirect về admin sau khi login
+    window.location.href =
+      "http://localhost/api/auth/google?app=admin";
   },
 
   verifyGoogleToken: (token) => {
@@ -33,8 +35,8 @@ const AuthApi = {
   },
 
   getGoogleAuthUrl: () => {
-    // Chuyển sang localhost
-    return "https://fwd.host/http://localhost/api/auth/google";
+    // ⭐ Thêm ?app=admin
+    return "http://localhost/api/auth/google?app=admin";
   },
 
   handleGoogleCallback: (token) => AuthApi.verifyGoogleToken(token),

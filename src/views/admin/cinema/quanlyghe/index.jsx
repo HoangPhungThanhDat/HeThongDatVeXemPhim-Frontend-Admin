@@ -325,7 +325,7 @@ export default function QuanLyGhe() {
     const showLoading = isLoadingSeats || isRefreshing || seatManagement.loading;
 
     return (
-      <Box pt={{ base: '100px', md: '80px' }} bg={isDark ? DARK_THEME.bg : '#f8fafc'} minH="100vh" px="6px">
+      <Box pt={{ base: '100px', md: '80px' }} px="6px">
         {showLoading && seatManagement.seatsData.length === 0 ? (
           <Flex align="center" justify="center" h="400px">
             <Spinner size="xl" color={accentColor} thickness="4px" />
@@ -437,23 +437,23 @@ export default function QuanLyGhe() {
   const activeRooms = rooms.filter((r) => r.status === 'active').length;
 
   return (
-    <Box pt={{ base: '100px', md: '80px' }} bg={isDark ? DARK_THEME.bg : '#f8fafc'} minH="100vh" px="6px">
+    <Box pt={{ base: '100px', md: '80px' }} px="6px">
       {/* Page header */}
       <Flex justify="space-between" align={{ base: 'start', md: 'center' }} direction={{ base: 'column', md: 'row' }} mb="20px" gap="12px">
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="12px" mb="4px">
-            <Box w="40px" h="40px" borderRadius="12px" bg={gradientBg} display="flex" alignItems="center" justifyContent="center" boxShadow={`0 4px 14px ${accentShadow}`}>
-              <Icon as={MdChair} boxSize="18px" color="white" />
-            </Box>
-            <Box>
-              <Text fontSize={{ base: '22px', md: '26px' }} fontWeight="900" color={isDark ? DARK_THEME.text : '#0f172a'} letterSpacing="-0.5px">
-                Ghế ngồi
-              </Text>
-              <Text fontSize="12px" color={isDark ? DARK_THEME.textSecondary : '#64748b'}>
-                Xem và quản lý cấu hình ghế các phòng chiếu
-              </Text>
-            </Box>
-          </Flex>
+          <Text
+            fontSize={{ base: '22px', md: '26px' }}
+            fontWeight="900"
+            color={isDark ? DARK_THEME.text : '#0f172a'}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Ghế ngồi
+          </Text>
+          <Text fontSize="12px" color={isDark ? DARK_THEME.textSecondary : '#64748b'} lineHeight="1.4">
+            Xem và quản lý cấu hình ghế các phòng chiếu
+          </Text>
         </Box>
 
         <Flex align="center" gap="10px" flexWrap="wrap">

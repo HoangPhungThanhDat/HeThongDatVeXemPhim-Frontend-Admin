@@ -131,34 +131,19 @@ export function TinTucList({
         gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="12px" mb="5px">
-            <Box
-              w="42px"
-              h="42px"
-              borderRadius="13px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 14px rgba(249,115,22,0.35)"
-            >
-              <Icon as={FaNewspaper} boxSize="17px" color="white" />
-            </Box>
-            <Box>
-              <Text
-                fontSize={{ base: '22px', md: '26px' }}
-                fontWeight="800"
-                color={titleColor}
-                letterSpacing="-0.5px"
-                lineHeight="1"
-              >
-                Tin tức điện ảnh
-              </Text>
-              <Text color={subColor} fontSize="13px" mt="2px">
-                Quản lý bài viết, review phim & sự kiện
-              </Text>
-            </Box>
-          </Flex>
+          <Text
+            fontSize={{ base: '22px', md: '26px' }}
+            fontWeight="800"
+            color={titleColor}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Tin tức điện ảnh
+          </Text>
+          <Text color={subColor} fontSize="13px" lineHeight="1.4">
+            Quản lý bài viết, review phim &amp; sự kiện
+          </Text>
         </Box>
         <Button
           sx={{ animation: `${fadeIn} 0.4s ease 0.1s both` }}

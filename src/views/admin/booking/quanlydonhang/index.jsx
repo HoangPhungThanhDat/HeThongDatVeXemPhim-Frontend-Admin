@@ -38,14 +38,14 @@ import { RefundModal } from "./components/RefundModal";
 import { FilterDrawer } from "./components/FilterDrawer";
 import { exportOrdersToCSV } from "./utils/exportExcel";
 import { fadeUp, popIn } from "./components/shared/animations";
-import { 
-  fmtVND, 
-  OR, 
-  ORL, 
-  ORBD, 
-  ORSW, 
-  ORDER_STATUS_OPTIONS, 
-  PAYMENT_STATUS_OPTIONS 
+import {
+  fmtVND,
+  OR,
+  ORL,
+  ORBD,
+  ORSW,
+  ORDER_STATUS_OPTIONS,
+  PAYMENT_STATUS_OPTIONS
 } from "./constants";
 
 // ─── Dark Mode Colors ──────────────────────────────────────────────────────
@@ -237,46 +237,41 @@ export default function QuanLyDonHang() {
       {/* ─── Header ────────────────────────────────────────────────────── */}
       <Box px={{ base: "16px", md: "0" }}>
         <Flex justify="space-between" align="center" mb="16px" sx={{ animation: `${fadeUp} .4s ease both` }}>
-          <Flex align="center" gap="10px">
-            <Box
-              position="relative"
-              w={{ base: "36px", md: "38px" }}
-              h={{ base: "36px", md: "38px" }}
-              borderRadius="11px"
-              bg={`linear-gradient(135deg,${OR},${ORL})`}
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow={`0 4px 12px ${ORSW}`}
-            >
-              <Icon as={MdReceiptLong} boxSize={{ base: "16px", md: "18px" }} color="white" />
-              {newCount > 0 && (
-                <Flex
-                  position="absolute"
-                  top="-6px"
-                  right="-6px"
-                  w="18px"
-                  h="18px"
-                  borderRadius="full"
-                  bg="#dc2626"
-                  border="2px solid white"
-                  align="center"
-                  justify="center"
-                  sx={{ animation: `${popIn} .4s ease both` }}
-                >
-                  <Text fontSize="9px" fontWeight="800" color="white">{newCount}</Text>
-                </Flex>
-              )}
-            </Box>
-            <Box>
-              <Text fontSize={{ base: "20px", md: "26px" }} fontWeight="800" color={textColor} letterSpacing="-.5px">
+          <Box>
+            <Flex align="center" gap="8px" mb="2px">
+              <Text
+                fontSize={{ base: "20px", md: "26px" }}
+                fontWeight="800"
+                color={textColor}
+                letterSpacing="-.5px"
+                lineHeight="1.2"
+              >
                 Quản lý đơn hàng
               </Text>
-              <Text color={textSecondary} fontSize={{ base: "11px", md: "13px" }} display={{ base: "none", md: "block" }}>
-                Theo dõi, lọc và xử lý toàn bộ đơn đặt vé theo thời gian thực
-              </Text>
-            </Box>
-          </Flex>
+              {newCount > 0 && (
+                <Box
+                  px="8px"
+                  py="2px"
+                  borderRadius="6px"
+                  bg="#fef2f2"
+                  border="1px solid #fca5a5"
+                  sx={{ animation: `${popIn} .4s ease both` }}
+                >
+                  <Text fontSize="10.5px" fontWeight="800" color="#dc2626">
+                    {newCount} mới
+                  </Text>
+                </Box>
+              )}
+            </Flex>
+            <Text
+              color={textSecondary}
+              fontSize={{ base: "11px", md: "13px" }}
+              lineHeight="1.4"
+              display={{ base: "none", md: "block" }}
+            >
+              Theo dõi, lọc và xử lý toàn bộ đơn đặt vé theo thời gian thực
+            </Text>
+          </Box>
 
           <Flex gap="8px" align="center">
             <Tooltip label="Chuyển vai trò xem trước (demo)" fontSize="11px">
@@ -399,15 +394,15 @@ export default function QuanLyDonHang() {
         {showSearch && (
           <Box mb="12px" display={{ base: "block", md: "none" }} sx={{ animation: `${fadeUp} .2s ease both` }}>
             <Box position="relative">
-              <Icon 
-                as={MdSearch} 
-                position="absolute" 
-                left="12px" 
-                top="50%" 
-                transform="translateY(-50%)" 
-                boxSize="16px" 
-                color={textSecondary} 
-                zIndex="1" 
+              <Icon
+                as={MdSearch}
+                position="absolute"
+                left="12px"
+                top="50%"
+                transform="translateY(-50%)"
+                boxSize="16px"
+                color={textSecondary}
+                zIndex="1"
               />
               <Input
                 pl="36px"
@@ -420,10 +415,10 @@ export default function QuanLyDonHang() {
                 borderRadius="12px"
                 color={isDark ? "#e2e8f0" : "#374151"}
                 _placeholder={{ color: isDark ? "#718096" : "#b0bac8" }}
-                _focus={{ 
-                  border: `1.5px solid ${OR}`, 
-                  boxShadow: `0 0 0 3px rgba(234,88,12,.08)`, 
-                  bg: isDark ? "#0b1437" : "#fff" 
+                _focus={{
+                  border: `1.5px solid ${OR}`,
+                  boxShadow: `0 0 0 3px rgba(234,88,12,.08)`,
+                  bg: isDark ? "#0b1437" : "#fff"
                 }}
                 transition="all .2s"
                 value={search}
@@ -438,38 +433,38 @@ export default function QuanLyDonHang() {
       {/* ─── Stats ──────────────────────────────────────────────────────── */}
       <Box px={{ base: "16px", md: "0" }} mb="16px">
         <SimpleGrid columns={{ base: 2, sm: 4, md: 4 }} spacing={{ base: "8px", md: "14px" }}>
-          <StatCard 
-            label="Tổng đơn hàng" 
-            value={stats.total || 0} 
-            icon={MdReceiptLong} 
-            accent={OR} 
-            delay={0} 
-            isDark={isDark} 
-            sub={`${newCount} đơn mới`} 
+          <StatCard
+            label="Tổng đơn hàng"
+            value={stats.total || 0}
+            icon={MdReceiptLong}
+            accent={OR}
+            delay={0}
+            isDark={isDark}
+            sub={`${newCount} đơn mới`}
           />
-          <StatCard 
-            label="Doanh thu hôm nay" 
-            value={fmtVND(stats.revenue || 0)} 
-            icon={MdPayment} 
-            accent="#10b981" 
-            delay={0.04} 
-            isDark={isDark} 
+          <StatCard
+            label="Doanh thu hôm nay"
+            value={fmtVND(stats.revenue || 0)}
+            icon={MdPayment}
+            accent="#10b981"
+            delay={0.04}
+            isDark={isDark}
           />
-          <StatCard 
-            label="Chờ hoàn tiền" 
-            value={pendingRefundCount} 
-            icon={MdReplay} 
-            accent="#7c3aed" 
-            delay={0.08} 
-            isDark={isDark} 
+          <StatCard
+            label="Chờ hoàn tiền"
+            value={pendingRefundCount}
+            icon={MdReplay}
+            accent="#7c3aed"
+            delay={0.08}
+            isDark={isDark}
           />
-          <StatCard 
-            label="Đã thanh toán" 
-            value={stats.paid || 0} 
-            icon={MdReceiptLong} 
-            accent={OR} 
-            delay={0.12} 
-            isDark={isDark} 
+          <StatCard
+            label="Đã thanh toán"
+            value={stats.paid || 0}
+            icon={MdReceiptLong}
+            accent={OR}
+            delay={0.12}
+            isDark={isDark}
           />
         </SimpleGrid>
       </Box>
@@ -506,15 +501,15 @@ export default function QuanLyDonHang() {
             </Flex>
             <Flex gap="8px" align="center" flexWrap="wrap">
               <Box position="relative">
-                <Icon 
-                  as={MdSearch} 
-                  position="absolute" 
-                  left="10px" 
-                  top="50%" 
-                  transform="translateY(-50%)" 
-                  boxSize="14px" 
-                  color={textSecondary} 
-                  zIndex="1" 
+                <Icon
+                  as={MdSearch}
+                  position="absolute"
+                  left="10px"
+                  top="50%"
+                  transform="translateY(-50%)"
+                  boxSize="14px"
+                  color={textSecondary}
+                  zIndex="1"
                 />
                 <Input
                   pl="30px"
@@ -528,10 +523,10 @@ export default function QuanLyDonHang() {
                   borderRadius="9px"
                   color={isDark ? "#e2e8f0" : "#374151"}
                   _placeholder={{ color: isDark ? "#718096" : "#b0bac8" }}
-                  _focus={{ 
-                    border: `1.5px solid ${OR}`, 
-                    boxShadow: `0 0 0 3px rgba(234,88,12,.08)`, 
-                    bg: isDark ? "#1B254B" : "#fff" 
+                  _focus={{
+                    border: `1.5px solid ${OR}`,
+                    boxShadow: `0 0 0 3px rgba(234,88,12,.08)`,
+                    bg: isDark ? "#1B254B" : "#fff"
                   }}
                   _hover={{ border: `1px solid ${OR}` }}
                   transition="all .2s"

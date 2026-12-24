@@ -160,7 +160,7 @@ export default function QuanLyTrangThaiGhe() {
       if (result && result.seats && result.seats.length === 0) {
         toast({ title: "Chưa có ghế", description: "Vui lòng tạo ghế tự động cho suất chiếu này", status: "info", duration: 3000 });
       }
-    } catch (error) { console.error(error); } 
+    } catch (error) { console.error(error); }
     finally {
       setTimeout(() => { setIsViewingSeats(false); onCloseOverlay(); }, 300);
     }
@@ -176,7 +176,7 @@ export default function QuanLyTrangThaiGhe() {
   const handleRefresh = useCallback(async () => {
     if (selectedShowtimeId) {
       setIsRefreshing(true); onOpenOverlay();
-      try { await loadSeats(selectedShowtimeId); } catch (error) { console.error(error); } 
+      try { await loadSeats(selectedShowtimeId); } catch (error) { console.error(error); }
       finally { setTimeout(() => { setIsRefreshing(false); onCloseOverlay(); }, 300); }
     } else {
       toast({ title: "Chưa có dữ liệu", description: "Vui lòng chọn suất chiếu", status: "warning", duration: 3000 });
@@ -207,7 +207,7 @@ export default function QuanLyTrangThaiGhe() {
       setSelectedCinemaId(formCinemaId);
       isUserSelectedShowtime.current = true;
       toast({ title: "Tạo ghế thành công", status: "success", duration: 3000 });
-    } catch (error) { console.error(error); } 
+    } catch (error) { console.error(error); }
     finally { setTimeout(() => { onCloseOverlay(); }, 500); }
   }, [formShowtimeId, formCinemaId, formRoomId, handleGenerateSeats, onModalClose, onOpenOverlay, onCloseOverlay, toast]);
 
@@ -245,7 +245,7 @@ export default function QuanLyTrangThaiGhe() {
   const occupancyRate = totalSeats > 0 ? Math.round((occupied / totalSeats) * 100) : 0;
   const hasFullSelection = selectedCinemaId && selectedRoomId && selectedShowtimeId;
   const hasSeats = seatMapData.length > 0;
-  
+
   const activeShowtime = useMemo(() => {
     return currentShowtimes.find(st => String(st.id || st.ShowtimeId) === String(selectedShowtimeId));
   }, [currentShowtimes, selectedShowtimeId]);
@@ -257,7 +257,7 @@ export default function QuanLyTrangThaiGhe() {
     <Box
       pt={{ base: "70px", md: "80px" }}
       px={{ base: "8px", md: "16px", lg: "24px" }}
-      pb="40px" bg={theme.bg} minH="100vh"
+      pb="40px"
       transition="all .3s" position="relative"
     >
       {/* Overlay Loading */}
@@ -322,18 +322,25 @@ export default function QuanLyTrangThaiGhe() {
 
       {/* Header Page */}
       <Flex justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap="12px" mb="20px">
-        <Flex align="center" gap="12px" sx={{ animation: `${fadeUp} .4s ease both` }}>
-          <Box w="44px" h="44px" borderRadius="14px" bg={ORANGE.ORGRAD} display="flex" alignItems="center" justifyContent="center">
-            <Icon as={MdEventSeat} boxSize="20px" color="white" />
-          </Box>
-          <Box>
-            <Text fontSize="20px" fontWeight="800" color={theme.text}>Quản lý trạng thái ghế</Text>
-            <Text fontSize="13px" color={theme.textMuted}>
-              Theo dõi trạng thái ghế realtime theo suất chiếu
-              {hasSeats && seatStats?.room_total > 0 && <Text as="span" ml="8px" fontWeight="700" color={ORANGE.OR}>({seatMapData.length}/{seatStats.room_total} ghế)</Text>}
-            </Text>
-          </Box>
-        </Flex>
+        <Box sx={{ animation: `${fadeUp} .4s ease both` }}>
+          <Text
+            fontSize="20px"
+            fontWeight="800"
+            color={theme.text}
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý trạng thái ghế
+          </Text>
+          <Text fontSize="13px" color={theme.textMuted} lineHeight="1.4">
+            Theo dõi trạng thái ghế realtime theo suất chiếu
+            {hasSeats && seatStats?.room_total > 0 && (
+              <Text as="span" ml="8px" fontWeight="700" color={ORANGE.OR}>
+                ({seatMapData.length}/{seatStats.room_total} ghế)
+              </Text>
+            )}
+          </Text>
+        </Box>
 
         <Flex gap="8px" flexWrap="wrap" sx={{ animation: `${fadeUp} .4s ease .08s both` }}>
           <Button size="sm" onClick={theme.toggleColorMode} leftIcon={<Icon as={theme.isDark ? MdLightMode : MdDarkMode} />}>{theme.isDark ? "Sáng" : "Tối"}</Button>

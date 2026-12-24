@@ -55,13 +55,12 @@ export default function QuanLyPhongChieu() {
 
   const accentColor = isDark ? DARK_THEME.accent : "#f97316";
   const accentShadow = isDark ? DARK_THEME.accentShadow : "rgba(249,115,22,0.38)";
-  const gradientBg = isDark 
+  const gradientBg = isDark
     ? `linear-gradient(135deg, ${DARK_THEME.accent}, ${DARK_THEME.accentLight})`
     : "linear-gradient(135deg,#f97316,#fb923c)";
-  const gradientButton = isDark 
+  const gradientButton = isDark
     ? `linear-gradient(135deg, ${DARK_THEME.accent}, ${DARK_THEME.accentLight})`
     : "linear-gradient(135deg,#f97316,#fb923c)";
-  const bg = isDark ? DARK_THEME.bg : "#f8fafc";
   const border = isDark ? DARK_THEME.border : "#f1f5f9";
   const textColor = isDark ? DARK_THEME.text : "#0f172a";
   const subColor = isDark ? DARK_THEME.textSecondary : "#64748b";
@@ -145,7 +144,7 @@ export default function QuanLyPhongChieu() {
   if (view === "detail" && selectedRoom) {
     const liveRoom = allRooms.find((r) => r.RoomId === selectedRoom.RoomId) || selectedRoom;
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px="6px">
+      <Box pt={{ base: "100px", md: "80px" }} px="6px">
         <RoomDetail
           room={liveRoom}
           cinemaName={currentCinema?.Name || ""}
@@ -177,7 +176,7 @@ export default function QuanLyPhongChieu() {
 
   // ── LIST VIEW ──
   return (
-    <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px="6px">
+    <Box pt={{ base: "100px", md: "80px" }} px="6px">
       <DeleteConfirmDialog isOpen={deleteDialog.isOpen} onClose={deleteDialog.onClose} onConfirm={onDeleteConfirm} roomName={deleteTarget?.Name || ""} isDark={isDark} />
       <AddRoomModal isOpen={addRoomModal.isOpen} onClose={addRoomModal.onClose} onAdd={onAddRoom} cinemas={cinemas} isDark={isDark} />
       <EditRoomModal isOpen={editRoomModal.isOpen} onClose={editRoomModal.onClose} room={selectedRoom} isDark={isDark} onSave={onEditRoom} />
@@ -185,15 +184,19 @@ export default function QuanLyPhongChieu() {
       {/* Header */}
       <Flex justify="space-between" align={{ base: "start", md: "center" }} direction={{ base: "column", md: "row" }} mb="20px" gap="12px">
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box w="40px" h="40px" borderRadius="12px" bg={gradientBg} display="flex" alignItems="center" justifyContent="center" boxShadow={`0 4px 14px ${accentShadow}`}>
-              <Icon as={MdMeetingRoom} boxSize="18px" color="white" />
-            </Box>
-            <Box>
-              <Text fontSize={{ base: "20px", md: "26px" }} fontWeight="900" color={textColor} letterSpacing="-0.5px" lineHeight="1">Quản lý phòng chiếu</Text>
-              <Text color={subColor} fontSize="12.5px" mt="2px">Xem và cập nhật trạng thái phòng chiếu các rạp</Text>
-            </Box>
-          </Flex>
+          <Text
+            fontSize={{ base: "20px", md: "26px" }}
+            fontWeight="900"
+            color={textColor}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý phòng chiếu
+          </Text>
+          <Text color={subColor} fontSize="12.5px" lineHeight="1.4">
+            Xem và cập nhật trạng thái phòng chiếu các rạp
+          </Text>
         </Box>
         <Flex align="center" gap="10px" flexWrap="wrap">
           <Button h="40px" w="40px" p="0" borderRadius="10px" bg={isDark ? DARK_THEME.inputBg : "#f8fafc"} color={isDark ? DARK_THEME.textSecondary : "#475569"} border={`1.5px solid ${isDark ? DARK_THEME.border : "#e2e8f0"}`} onClick={toggleColorMode} flexShrink="0">

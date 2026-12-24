@@ -1,4 +1,4 @@
-// src/views/admin/quanlyve/components/QRModal.jsx
+
 
 import React, { useRef } from 'react';
 import {

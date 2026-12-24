@@ -81,7 +81,6 @@ export default function QuanLyNguoiDung() {
   const notifyDisc = useDisclosure();
   const addDisc = useDisclosure();
 
-  const bg = useColorModeValue("#f5f5f2", DARK.bg);
   const bgCard = useColorModeValue("white", DARK.bgCard);
   const ink = useColorModeValue("#0f172a", DARK.ink);
   const ink3 = useColorModeValue("#64748b", DARK.ink3);
@@ -145,7 +144,7 @@ export default function QuanLyNguoiDung() {
   // ── DETAIL VIEW ──
   if (view === "detail" && selectedUser) {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+      <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
         <UserDetail
           user={selectedUser}
           roles={roles}
@@ -171,7 +170,7 @@ export default function QuanLyNguoiDung() {
   // ── FORM VIEW ──
   if (view === "add" || view === "edit") {
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+      <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
         <UserForm
           user={view === "edit" ? selectedUser : null}
           isAdd={view === "add"}
@@ -203,26 +202,26 @@ export default function QuanLyNguoiDung() {
     const delta = 2;
     const left = Math.max(1, page - delta);
     const right = Math.min(totalPages, page + delta);
-    
+
     if (left > 1) {
       pages.push(1);
       if (left > 2) pages.push("...");
     }
-    
+
     for (let i = left; i <= right; i++) {
       pages.push(i);
     }
-    
+
     if (right < totalPages) {
       if (right < totalPages - 1) pages.push("...");
       pages.push(totalPages);
     }
-    
+
     return pages;
   };
 
   return (
-    <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+    <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
       {/* Delete Modal */}
       <DeleteModal
         isOpen={deleteDisc.isOpen} onClose={deleteDisc.onClose}
@@ -241,20 +240,19 @@ export default function QuanLyNguoiDung() {
         sx={{ animation: `${fadeUp} 0.4s ease both` }}
       >
         <Box>
-          <Flex align="center" gap="12px" mb="4px">
-            <Box w="42px" h="42px" borderRadius="13px"
-              bg="linear-gradient(135deg,#f97316,#fb923c)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 4px 14px rgba(249,115,22,0.38)"
-            ><Icon as={FaUsers} boxSize="19px" color="white" /></Box>
-            <Box>
-              <Text fontSize={{ base: "20px", md: "24px" }} fontWeight="800"
-                color={ink} letterSpacing="-0.5px">Quản lý người dùng</Text>
-              <Text fontSize="12px" color={isDark ? DARK.ink4 : "#94a3b8"}>
-                Xem, tìm kiếm và quản lý tài khoản khách hàng
-              </Text>
-            </Box>
-          </Flex>
+          <Text
+            fontSize={{ base: "20px", md: "24px" }}
+            fontWeight="800"
+            color={ink}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý người dùng
+          </Text>
+          <Text fontSize="12px" color={isDark ? DARK.ink4 : "#94a3b8"} lineHeight="1.4">
+            Xem, tìm kiếm và quản lý tài khoản khách hàng
+          </Text>
         </Box>
         <Flex gap="8px" w={{ base: "100%", md: "auto" }} flexWrap="wrap"
           sx={{ animation: `${fadeIn} 0.4s ease 0.1s both` }}

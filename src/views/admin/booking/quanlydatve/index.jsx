@@ -74,7 +74,6 @@ export default function QuanLyDatVe() {
   const G = isDark ? DARK : LIGHT;
 
   // Colors cho Chakra UI
-  const bg = useColorModeValue("#f5f5f2", DARK.bg);
   const bgCard = useColorModeValue("white", DARK.bgCard);
   const ink = useColorModeValue("#0f172a", DARK.ink);
   const ink3 = useColorModeValue("#64748b", DARK.ink3);
@@ -96,7 +95,7 @@ export default function QuanLyDatVe() {
   // const [showCreateModal, setShowCreateModal] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [qrTicketId, setQrTicketId] = useState("");
-  
+
   const toastTimer = useRef(null);
 
   // ─── Hooks ──────────────────────────────────────────────────────────────
@@ -128,14 +127,14 @@ export default function QuanLyDatVe() {
   // ─── Filters ──────────────────────────────────────────────────────────
   const filtered = orders.filter((o) => {
     const q = search.toLowerCase().trim();
-    
+
     if (!q) {
       const matchStatus = filterStatus === "Tất cả" || o.status === filterStatus;
       const matchPayStatus = filterPayStatus === "Tất cả" || o.payStatus === filterPayStatus;
       const matchDate = !filterDate || (o.createdAt && o.createdAt.startsWith(filterDate));
       return matchStatus && matchPayStatus && matchDate;
     }
-    
+
     const searchFields = [
       String(o.id || o.OrderId || ""),
       String(o.customer || o.customerName || ""),
@@ -145,15 +144,15 @@ export default function QuanLyDatVe() {
       String(o.cinema || ""),
       String(o.room || ""),
     ];
-    
-    const matchSearch = searchFields.some(field => 
+
+    const matchSearch = searchFields.some(field =>
       field.toLowerCase().includes(q)
     );
-    
+
     const matchStatus = filterStatus === "Tất cả" || o.status === filterStatus;
     const matchPayStatus = filterPayStatus === "Tất cả" || o.payStatus === filterPayStatus;
     const matchDate = !filterDate || (o.createdAt && o.createdAt.startsWith(filterDate));
-    
+
     return matchSearch && matchStatus && matchPayStatus && matchDate;
   });
 
@@ -161,9 +160,9 @@ export default function QuanLyDatVe() {
   const handleView = async (order) => {
     try {
       setNewOrderCount((c) => Math.max(0, c - (order.isNew ? 1 : 0)));
-      
+
       const detail = await fetchOrderDetail(order.id);
-      
+
       setSelectedOrder({
         ...order,
         ...detail,
@@ -251,7 +250,7 @@ export default function QuanLyDatVe() {
   if (view === "detail" && selectedOrder) {
     const live = orders.find((o) => o.id === selectedOrder.id) || selectedOrder;
     return (
-      <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" px={{ base: "12px", md: "0" }}>
+      <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }}>
         {showQR && (
           <QRModal ticketId={qrTicketId} onClose={() => setShowQR(false)} G={G} />
         )}
@@ -269,10 +268,7 @@ export default function QuanLyDatVe() {
 
   // ─── List View ────────────────────────────────────────────────────────
   return (
-    <Box pt={{ base: "100px", md: "80px" }} bg={bg} minH="100vh" position="relative" px={{ base: "12px", md: "0" }}>
-      {/* ❌ Xóa CreateOrderModal */}
-      {/* {showQR && <QRModal ... />} */}
-      
+    <Box pt={{ base: "100px", md: "80px" }} position="relative" px={{ base: "12px", md: "0" }}>
       {showQR && (
         <QRModal ticketId={qrTicketId} onClose={() => setShowQR(false)} G={G} />
       )}
@@ -308,24 +304,17 @@ export default function QuanLyDatVe() {
         gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box
-              w="38px"
-              h="38px"
-              borderRadius="11px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 12px rgba(249,115,22,0.35)"
-            >
-              <Icon as={FaTicketAlt} boxSize="16px" color="white" />
-            </Box>
-            <Text fontSize={{ base: "21px", md: "26px" }} fontWeight="800" color={ink} letterSpacing="-0.5px">
-              Quản lý Đặt Vé
-            </Text>
-          </Flex>
-          <Text color={isDark ? G.ink4 : "#94a3b8"} fontSize="13px" pl="48px">
+          <Text
+            fontSize={{ base: "21px", md: "26px" }}
+            fontWeight="800"
+            color={ink}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý Đặt Vé
+          </Text>
+          <Text color={isDark ? G.ink4 : "#94a3b8"} fontSize="13px" lineHeight="1.4">
             Tra cứu, lọc và xử lý toàn bộ đơn đặt vé · Realtime
           </Text>
         </Box>
@@ -344,25 +333,6 @@ export default function QuanLyDatVe() {
           >
             <Icon as={isDark ? MdLightMode : MdDarkMode} boxSize="18px" />
           </Button>
-
-          {/* ❌ XÓA NÚT TẠO ĐƠN THỦ CÔNG */}
-          {/* <Button
-            h="40px"
-            px="14px"
-            borderRadius="10px"
-            fontWeight="700"
-            fontSize="12px"
-            bg="linear-gradient(135deg, #f97316, #fb923c)"
-            color="white"
-            boxShadow="0 3px 12px rgba(249,115,22,0.35)"
-            _hover={{ boxShadow: "0 6px 20px rgba(249,115,22,0.45)", transform: "translateY(-1px)" }}
-            _active={{ transform: "translateY(0)" }}
-            transition="all 0.2s"
-            leftIcon={<Icon as={MdAdd} boxSize="14px" />}
-            onClick={() => setShowCreateModal(true)}
-          >
-            Tạo đơn thủ công
-          </Button> */}
 
           <Button
             h="40px"
@@ -404,14 +374,14 @@ export default function QuanLyDatVe() {
         <StatCard label="Chờ xử lý" value={stats.pending || 0} icon={FaTicketAlt} accent="#3b82f6" delay={0.04} G={G} />
         <StatCard label="Đã check-in" value={stats.paid || 0} icon={FaTicketAlt} accent="#10b981" delay={0.08} G={G} />
         <StatCard label="Chờ hoàn tiền" value={stats.refund || 0} icon={FaTicketAlt} accent="#d97706" delay={0.12} G={G} />
-        <StatCard 
-          label="Doanh thu" 
-          value={`${((stats.revenue || 0) / 1000000).toFixed(1)}M`} 
-          icon={FaTicketAlt} 
-          accent="#f97316" 
-          delay={0.16} 
-          G={G} 
-          sub="đã thanh toán" 
+        <StatCard
+          label="Doanh thu"
+          value={`${((stats.revenue || 0) / 1000000).toFixed(1)}M`}
+          icon={FaTicketAlt}
+          accent="#f97316"
+          delay={0.16}
+          G={G}
+          sub="đã thanh toán"
         />
       </SimpleGrid>
 

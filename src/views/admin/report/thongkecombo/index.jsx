@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import {
   Box, Grid, Text, Flex, SimpleGrid, Icon, useColorMode,
@@ -58,7 +57,7 @@ export default function Thongkecombo() {
 
   if (loading) {
     return (
-      <Box pt={{ base: '120px', md: '80px' }} bg={colors.bgPage} minH="100vh" px="20px">
+      <Box pt={{ base: '120px', md: '80px' }} px="20px">
         <Skeleton height="40px" mb="20px" />
         <SimpleGrid columns={{ base: 2, md: 4 }} spacing="16px" mb="20px">{[1, 2, 3, 4].map((i) => <Skeleton key={i} height="140px" borderRadius="20px" />)}</SimpleGrid>
         <Skeleton height="350px" borderRadius="20px" />
@@ -67,7 +66,7 @@ export default function Thongkecombo() {
   }
 
   return (
-    <Box pt={{ base: '120px', md: '80px' }} bg={colors.bgPage} minH="100vh" px="6px" pb="40px">
+    <Box pt={{ base: '120px', md: '80px' }} px="6px" pb="40px">
       {/* ── Header ── */}
       <Flex justify="space-between" align={{ base: 'start', md: 'center' }} direction={{ base: 'column', md: 'row' }} mb="24px" gap="16px" sx={{ animation: `${fadeUp} .5s ease both` }}>
         <Box>

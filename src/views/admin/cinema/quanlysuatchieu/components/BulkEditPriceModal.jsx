@@ -1,234 +1,88 @@
-// src/views/admin/quanlysuatchieu/components/BulkEditPriceModal.jsx
-
 import React, { useState } from "react";
 import {
-  Box, Text, Button, Flex, Icon, Modal, ModalOverlay,
-  ModalContent, ModalBody, Input, FormLabel, Grid,
+  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
+  Box, Input, Button, FormLabel, Text, Icon, Flex, Grid, Select,
 } from "@chakra-ui/react";
-import {
-  MdAttachMoney, MdInfoOutline, MdClose, MdAdd,
-} from "react-icons/md";
-import { scaleIn, shimmer } from "./shared/animations";
-import { SectionTitle } from "./shared/SectionTitle";
-import { inputStyle } from "./FormField";
-import { TIME_SLOTS_DEFAULT } from "../constants";
+import { MdAttachMoney, MdClose, MdAdd, MdRemove } from "react-icons/md";
+import { useT, ACCENT } from "./theme";
 
-export const BulkEditPriceModal = ({ isOpen, onClose, onApply, isDark }) => {
-  const [timeSlots, setTimeSlots] = useState(TIME_SLOTS_DEFAULT);
+const DEFAULT_SLOTS = [
+  { id: 1, from: "08:00", to: "12:00", price: "" },
+  { id: 2, from: "12:00", to: "18:00", price: "" },
+  { id: 3, from: "18:00", to: "23:00", price: "" },
+];
+
+export const BulkEditPriceModal = ({ isOpen, onClose, onApply, movies = [], rooms = [] }) => {
+  const t = useT();
   const [movieFilter, setMovieFilter] = useState("");
   const [roomFilter, setRoomFilter] = useState("");
-  const styles = inputStyle(isDark);
+  const [slots, setSlots] = useState(DEFAULT_SLOTS);
 
-  const addTimeSlot = () => {
-    setTimeSlots([...timeSlots, { id: Date.now(), from: "", to: "", price: "" }]);
+  const field = {
+    h: "40px", fontSize: "14px", borderRadius: "10px", bg: t.input, color: t.text,
+    borderColor: t.border, _focus: { borderColor: ACCENT, boxShadow: `0 0 0 3px ${ACCENT}22` },
   };
 
-  const removeTimeSlot = (id) => {
-    if (timeSlots.length > 1) {
-      setTimeSlots(timeSlots.filter(slot => slot.id !== id));
-    }
-  };
-
-  const updateTimeSlot = (id, field, value) => {
-    setTimeSlots(timeSlots.map(slot =>
-      slot.id === id ? { ...slot, [field]: value } : slot
-    ));
-  };
+  const addSlot = () => setSlots([...slots, { id: Date.now(), from: "", to: "", price: "" }]);
+  const removeSlot = (id) => slots.length > 1 && setSlots(slots.filter((s) => s.id !== id));
+  const updateSlot = (id, k, v) => setSlots(slots.map((s) => (s.id === id ? { ...s, [k]: v } : s)));
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered motionPreset="none">
-      <ModalOverlay
-        bg={isDark ? "rgba(0,0,0,0.8)" : "rgba(15,23,42,0.6)"}
-        backdropFilter="blur(10px)"
-      />
-      <ModalContent
-        borderRadius="20px"
-        border={isDark ? "1px solid #4a5568" : "1px solid #e2e8f0"}
-        bg={isDark ? "#1a202c" : "#ffffff"}
-        boxShadow="0 32px 80px rgba(0,0,0,0.2)"
-        sx={{ animation: `${scaleIn} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both` }}
-        maxW="700px"
-      >
-        <Box
-          h="3px"
-          bg="linear-gradient(90deg, #f97316, #fbbf24, #f97316)"
-          bgSize="200% 100%"
-          sx={{ animation: `${shimmer} 3s linear infinite` }}
-        />
-        <ModalBody p="30px" maxH="80vh" overflowY="auto">
-          <Flex align="center" gap="12px" mb="20px">
-            <Box
-              w="40px"
-              h="40px"
-              borderRadius="12px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 16px rgba(249,115,22,0.35)"
-            >
-              <Icon as={MdAttachMoney} boxSize="18px" color="white" />
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered>
+      <ModalOverlay bg="rgba(15,23,42,0.55)" backdropFilter="blur(4px)" />
+      <ModalContent bg={t.card} borderRadius="16px" border="1px solid" borderColor={t.border}>
+        <ModalHeader color={t.text} fontSize="17px" fontWeight="800" borderBottom="1px solid" borderColor={t.border}>
+          Chỉnh sửa giá vé hàng loạt
+        </ModalHeader>
+        <ModalCloseButton color={t.sub} />
+        <ModalBody py="20px">
+          <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="12px" mb="16px">
+            <Box>
+              <FormLabel fontSize="12px" fontWeight="700" color={t.sub} mb="6px">Phim</FormLabel>
+              <Select {...field} value={movieFilter} onChange={(e) => setMovieFilter(e.target.value)}>
+                <option value="">Tất cả phim</option>
+                {movies.map((m) => <option key={m.MovieId} value={m.MovieId}>{m.Title}</option>)}
+              </Select>
             </Box>
             <Box>
-              <Text fontSize="17px" fontWeight="800" color={isDark ? "#f7fafc" : "#0f172a"}>
-                Chỉnh sửa giá vé theo khung giờ
-              </Text>
-              <Text fontSize="12px" color={isDark ? "#718096" : "#94a3b8"}>
-                Điều chỉnh giá vé hàng loạt theo khung giờ chiếu
-              </Text>
-            </Box>
-          </Flex>
-
-          <SectionTitle label="Bộ lọc áp dụng" isDark={isDark} />
-          <Grid templateColumns="1fr 1fr" gap="12px" mb="20px">
-            <Box>
-              <FormLabel
-                fontSize="10.5px"
-                fontWeight="800"
-                letterSpacing="0.9px"
-                textTransform="uppercase"
-                color={isDark ? "#a0aec0" : "#64748b"}
-                mb="7px"
-              >
-                Phim
-              </FormLabel>
-              <Input
-                {...styles}
-                placeholder="Tất cả phim"
-                value={movieFilter}
-                onChange={e => setMovieFilter(e.target.value)}
-              />
-            </Box>
-            <Box>
-              <FormLabel
-                fontSize="10.5px"
-                fontWeight="800"
-                letterSpacing="0.9px"
-                textTransform="uppercase"
-                color={isDark ? "#a0aec0" : "#64748b"}
-                mb="7px"
-              >
-                Phòng chiếu
-              </FormLabel>
-              <Input
-                {...styles}
-                placeholder="Tất cả phòng"
-                value={roomFilter}
-                onChange={e => setRoomFilter(e.target.value)}
-              />
+              <FormLabel fontSize="12px" fontWeight="700" color={t.sub} mb="6px">Phòng chiếu</FormLabel>
+              <Select {...field} value={roomFilter} onChange={(e) => setRoomFilter(e.target.value)}>
+                <option value="">Tất cả phòng</option>
+                {rooms.map((r) => <option key={r.RoomId} value={r.RoomId}>{r.Name}</option>)}
+              </Select>
             </Box>
           </Grid>
 
-          <SectionTitle label="Khung giờ & Giá vé" isDark={isDark} />
-          <Box mb="16px">
-            {timeSlots.map((slot) => (
-              <Flex key={slot.id} gap="8px" mb="8px" align="center">
-                <Input
-                  {...styles}
-                  type="time"
-                  w="100px"
-                  value={slot.from}
-                  onChange={e => updateTimeSlot(slot.id, "from", e.target.value)}
-                  placeholder="Từ"
-                />
-                <Text fontSize="14px" color={isDark ? "#a0aec0" : "#64748b"} fontWeight="600">
-                  →
-                </Text>
-                <Input
-                  {...styles}
-                  type="time"
-                  w="100px"
-                  value={slot.to}
-                  onChange={e => updateTimeSlot(slot.id, "to", e.target.value)}
-                  placeholder="Đến"
-                />
-                <Input
-                  {...styles}
-                  type="number"
-                  flex="1"
-                  value={slot.price}
-                  onChange={e => updateTimeSlot(slot.id, "price", e.target.value)}
-                  placeholder="Giá vé (VNĐ)"
-                />
-                {timeSlots.length > 1 && (
-                  <Icon
-                    as={MdClose}
-                    boxSize="18px"
-                    color="#ef4444"
-                    cursor="pointer"
-                    onClick={() => removeTimeSlot(slot.id)}
-                  />
-                )}
-              </Flex>
-            ))}
-          </Box>
-          <Button
-            size="sm"
-            variant="ghost"
-            color="#f97316"
-            fontWeight="600"
-            leftIcon={<Icon as={MdAdd} />}
-            onClick={addTimeSlot}
-          >
+          <Text fontSize="12px" fontWeight="700" color={t.sub} mb="8px">Khung giờ & giá vé</Text>
+          {slots.map((slot) => (
+            <Flex key={slot.id} gap="8px" mb="8px" align="center">
+              <Input {...field} type="time" w="110px" value={slot.from} onChange={(e) => updateSlot(slot.id, "from", e.target.value)} />
+              <Text fontSize="14px" color={t.sub}>→</Text>
+              <Input {...field} type="time" w="110px" value={slot.to} onChange={(e) => updateSlot(slot.id, "to", e.target.value)} />
+              <Input {...field} type="number" flex="1" placeholder="Giá vé (VNĐ)" value={slot.price}
+                onChange={(e) => updateSlot(slot.id, "price", e.target.value)} />
+              {slots.length > 1 && (
+                <Icon as={MdRemove} boxSize="18px" color="#ef4444" cursor="pointer" onClick={() => removeSlot(slot.id)} />
+              )}
+            </Flex>
+          ))}
+          <Button size="sm" variant="ghost" color={ACCENT} leftIcon={<Icon as={MdAdd} />} onClick={addSlot} fontWeight="600">
             Thêm khung giờ
           </Button>
 
-          <Box
-            mt="20px"
-            p="12px 16px"
-            borderRadius="10px"
-            bg={isDark ? "#2d3748" : "#fffbeb"}
-            border={isDark ? "1px solid #4a5568" : "1px solid #fed7aa"}
-          >
-            <Flex gap="8px" align="flex-start">
-              <Icon as={MdInfoOutline} boxSize="16px" color="#f97316" mt="1px" />
-              <Text fontSize="12px" color={isDark ? "#a0aec0" : "#92400e"}>
-                Áp dụng giá vé mới cho tất cả suất chiếu trong khung giờ đã chọn.
-                Suất chiếu nào đã có vé sẽ được cảnh báo trước khi áp dụng.
-              </Text>
-            </Flex>
+          <Box mt="16px" p="12px 14px" borderRadius="10px" bg={t.faint} border="1px solid" borderColor={t.border}>
+            <Text fontSize="12px" color={t.sub}>
+              Áp dụng giá vé mới cho tất cả suất chiếu trong khung giờ đã chọn. Suất đã có vé sẽ được cảnh báo trước khi áp dụng.
+            </Text>
           </Box>
-
-          <Flex gap="10px" mt="20px">
-            <Button
-              flex="1"
-              h="44px"
-              variant="ghost"
-              color={isDark ? "#a0aec0" : "#64748b"}
-              border={isDark ? "1.5px solid #4a5568" : "1.5px solid #e2e8f0"}
-              borderRadius="10px"
-              fontWeight="600"
-              fontSize="13px"
-              _hover={{ bg: isDark ? "#2d3748" : "#f8fafc" }}
-              onClick={onClose}
-            >
-              Hủy
-            </Button>
-            <Button
-              flex="1"
-              h="44px"
-              borderRadius="10px"
-              fontWeight="700"
-              fontSize="13px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              color="white"
-              boxShadow="0 4px 16px rgba(249,115,22,0.35)"
-              _hover={{
-                boxShadow: "0 8px 24px rgba(249,115,22,0.45)",
-                transform: "translateY(-1px)"
-              }}
-              _active={{ transform: "translateY(0)" }}
-              transition="all 0.2s"
-              leftIcon={<Icon as={MdAttachMoney} />}
-              onClick={() => {
-                onApply(timeSlots, movieFilter, roomFilter);
-                onClose();
-              }}
-            >
-              Áp dụng thay đổi
-            </Button>
-          </Flex>
         </ModalBody>
+        <ModalFooter borderTop="1px solid" borderColor={t.border} gap="8px">
+          <Button variant="ghost" color={t.sub} leftIcon={<Icon as={MdClose} />} onClick={onClose}>Hủy</Button>
+          <Button bg={ACCENT} color="white" _hover={{ bg: "#ea580c" }} leftIcon={<Icon as={MdAttachMoney} />}
+            onClick={() => { onApply?.({ slots, movieFilter, roomFilter }); onClose(); }}>
+            Áp dụng thay đổi
+          </Button>
+        </ModalFooter>
       </ModalContent>
     </Modal>
   );

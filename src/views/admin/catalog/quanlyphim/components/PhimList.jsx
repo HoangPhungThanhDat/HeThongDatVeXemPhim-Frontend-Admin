@@ -3,7 +3,7 @@ import {
   Box, Flex, Text, Button, Icon, Input, Select, SimpleGrid,
   useColorModeValue, useDisclosure, Spinner, useBreakpointValue
 } from "@chakra-ui/react";
-import { 
+import {
   MdAdd, MdSearch, MdFilterList, MdPlayCircle, MdTimer, MdDone,
   MdChevronLeft, MdChevronRight
 } from "react-icons/md";
@@ -47,14 +47,14 @@ function Pagination({ page, totalPages, total, onPageChange, label, pageSize = 1
   };
 
   return (
-    <Flex align="center" justify="space-between" 
+    <Flex align="center" justify="space-between"
       direction={{ base: "column", sm: "row" }} gap="12px"
       mt="16px" pt="16px" borderTop={`1px solid ${cardBorder}`}
     >
       <Text fontSize="12px" color={textMuted} fontWeight="500">
         Hiển thị <b>{start}–{end}</b> / {total} {label}
       </Text>
-      
+
       <Flex align="center" gap="4px" flexWrap="wrap" justify="center">
         <Button size="sm" h="32px" w="32px" p="0" borderRadius="6px"
           bg={btnBg} color={btnColor} border={`1px solid ${btnBorder}`}
@@ -64,8 +64,8 @@ function Pagination({ page, totalPages, total, onPageChange, label, pageSize = 1
         >
           <Icon as={MdChevronLeft} boxSize="14px" />
         </Button>
-        
-        {getPages().map((p, i) => 
+
+        {getPages().map((p, i) =>
           p === "..." ? (
             <Text key={`e${i}`} fontSize="12px" color={textMuted} px="4px">···</Text>
           ) : (
@@ -81,7 +81,7 @@ function Pagination({ page, totalPages, total, onPageChange, label, pageSize = 1
             </Button>
           )
         )}
-        
+
         <Button size="sm" h="32px" w="32px" p="0" borderRadius="6px"
           bg={btnBg} color={btnColor} border={`1px solid ${btnBorder}`}
           _hover={{ bg: useColorModeValue("#f1f5f9", "rgba(255,255,255,0.1)") }}
@@ -95,7 +95,7 @@ function Pagination({ page, totalPages, total, onPageChange, label, pageSize = 1
   );
 }
 
-export function PhimList({ 
+export function PhimList({
   movies, loading, genres, total, totalPages, page, goToPage,
   onAdd, onView, onEdit, onDelete,
   onUpdateStatus, // ✅ Thêm prop mới
@@ -146,8 +146,8 @@ export function PhimList({
 
   return (
     <>
-      <ConfirmDeleteModal 
-        isOpen={isDeleteOpen} 
+      <ConfirmDeleteModal
+        isOpen={isDeleteOpen}
         onClose={onDeleteClose}
         onConfirm={handleDeleteConfirm}
         movie={deleteTarget}
@@ -169,26 +169,24 @@ export function PhimList({
         direction={{ base: "column", md: "row" }} mb="18px" gap="12px"
       >
         <Box sx={{ animation: `${fadeUp} 0.4s ease both` }}>
-          <Flex align="center" gap="10px" mb="4px">
-            <Box w="38px" h="38px" borderRadius="11px"
-              bg="linear-gradient(135deg, #f97316, #fb923c)"
-              display="flex" alignItems="center" justifyContent="center"
-              boxShadow="0 4px 12px rgba(249,115,22,0.35)"
-            >
-              <Icon as={FaFilm} boxSize="16px" color="white" />
-            </Box>
-            <Text fontSize={{ base: "22px", md: "26px" }} fontWeight="800" color={titleColor} letterSpacing="-0.5px">
-              Quản lý phim
-            </Text>
-          </Flex>
-          <Text color={subColor} fontSize="13px" pl="48px">
+          <Text
+            fontSize={{ base: "22px", md: "26px" }}
+            fontWeight="800"
+            color={titleColor}
+            letterSpacing="-0.5px"
+            lineHeight="1.2"
+            mb="2px"
+          >
+            Quản lý phim
+          </Text>
+          <Text color={subColor} fontSize="13px" lineHeight="1.4">
             Quản lý danh sách phim và trạng thái chiếu
           </Text>
         </Box>
-        
+
         {/* ✅ Chỉ còn nút Thêm phim */}
         <Flex gap="10px" w={{ base: "100%", md: "auto" }}>
-          <Button 
+          <Button
             h="40px" px="20px" borderRadius="10px" fontWeight="700" fontSize="13px"
             bg="linear-gradient(135deg, #f97316, #fb923c)" color="white"
             boxShadow="0 4px 14px rgba(249,115,22,0.35)"
