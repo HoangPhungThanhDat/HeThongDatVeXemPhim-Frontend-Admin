@@ -1,10 +1,8 @@
-// src/components/sidebar/components/Links.js
+
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Box, Flex, HStack, Text, useColorModeValue } from "@chakra-ui/react";
-
-// Chakra imports
-import { Icon } from "@chakra-ui/react";
+import { Box, HStack, Text, useColorModeValue, Badge } from "@chakra-ui/react";
+import { useNotification } from "../../../contexts/NotificationContext";
 
 // ─────────────────────────────────────────────────────────────────
 // DIVIDER COMPONENT
@@ -23,11 +21,7 @@ function SidebarDivider({ label }) {
       aria-label={label}
     >
       <HStack spacing="10px" mb="6px">
-        <Box
-          flex="1"
-          h="1px"
-          bg={dividerColor}
-        />
+        <Box flex="1" h="1px" bg={dividerColor} />
         <Text
           fontSize="10px"
           fontWeight="700"
@@ -44,9 +38,9 @@ function SidebarDivider({ label }) {
 }
 
 // ─────────────────────────────────────────────────────────────────
-// MENU ITEM (dùng cho cả mục đơn & mục con)
+// MENU ITEM
 // ─────────────────────────────────────────────────────────────────
-function SidebarItem({ route, isActive = false }) {
+function SidebarItem({ route, isActive = false, badge = 0 }) {
   const activeColor = useColorModeValue("brand.500", "white");
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const activeBg = useColorModeValue("brand.50", "whiteAlpha.100");
@@ -64,25 +58,44 @@ function SidebarItem({ route, isActive = false }) {
         _hover={{ bg: isActive ? activeBg : hoverBg }}
         transition="all 0.2s ease"
       >
-        <HStack spacing="12px">
-          {route.icon && (
-            <Box
+        <HStack spacing="12px" justify="space-between" w="100%">
+          <HStack spacing="12px" flex="1" minW={0}>
+            {route.icon && (
+              <Box
+                color={isActive ? activeColor : textColor}
+                fontSize="16px"
+                display="flex"
+                alignItems="center"
+              >
+                {route.icon}
+              </Box>
+            )}
+            <Text
+              fontSize="14px"
+              fontWeight={isActive ? "600" : "500"}
               color={isActive ? activeColor : textColor}
-              fontSize="16px"
-              display="flex"
-              alignItems="center"
+              noOfLines={1}
             >
-              {route.icon}
-            </Box>
+              {route.name}
+            </Text>
+          </HStack>
+
+          {badge > 0 && (
+            <Badge
+              bg="red.500"
+              color="white"
+              borderRadius="full"
+              fontSize="10px"
+              fontWeight="700"
+              px="6px"
+              py="1px"
+              minW="18px"
+              textAlign="center"
+              flexShrink={0}
+            >
+              {badge > 99 ? "99+" : badge}
+            </Badge>
           )}
-          <Text
-            fontSize="14px"
-            fontWeight={isActive ? "600" : "500"}
-            color={isActive ? activeColor : textColor}
-            noOfLines={1}
-          >
-            {route.name}
-          </Text>
         </HStack>
       </Box>
     </NavLink>
@@ -90,21 +103,48 @@ function SidebarItem({ route, isActive = false }) {
 }
 
 // ─────────────────────────────────────────────────────────────────
-// MENU GROUP (nhóm có submenu — collapse/expand)
+// HELPER: nhận diện route Đơn hàng
+// ─────────────────────────────────────────────────────────────────
+function isOrderRoute(route) {
+  const path = (route?.path || "").toLowerCase();
+  const name = (route?.name || "").toLowerCase();
+  return (
+    path.includes("quanlydonhang") ||
+    path.includes("don-hang") ||
+    path.includes("donhang") ||
+    path.includes("order") ||
+    name.includes("đơn hàng")
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MENU GROUP
 // ─────────────────────────────────────────────────────────────────
 function SidebarGroup({ route, currentPath }) {
+  const { unreadCount } = useNotification();   // ← lấy trực tiếp trong group
+
   const [isOpen, setIsOpen] = React.useState(
-    // Tự động mở nếu route con đang active
     route.children?.some(
-      (child) =>
-        currentPath === `${child.layout}${child.path}`
+      (child) => currentPath === `${child.layout}${child.path}`
     ) || false
   );
+
+  // Tự động mở nhóm khi route con active
+  React.useEffect(() => {
+    if (
+      route.children?.some(
+        (child) => currentPath === `${child.layout}${child.path}`
+      )
+    ) {
+      setIsOpen(true);
+    }
+  }, [currentPath, route.children]);
 
   const textColor = useColorModeValue("secondaryGray.900", "white");
   const activeColor = useColorModeValue("brand.500", "white");
   const hoverBg = useColorModeValue("gray.100", "whiteAlpha.50");
   const arrowColor = useColorModeValue("gray.400", "gray.500");
+  const submenuBorder = useColorModeValue("gray.200", "whiteAlpha.200");
 
   const hasActiveChild = route.children?.some(
     (child) => currentPath === `${child.layout}${child.path}`
@@ -161,18 +201,21 @@ function SidebarGroup({ route, currentPath }) {
           mt="2px"
           ml="20px"
           borderLeft="2px solid"
-          borderColor={useColorModeValue("gray.200", "whiteAlpha.200")}
+          borderColor={submenuBorder}
         >
           {route.children
             ?.filter((child) => !child.hidden)
             .map((child, idx) => {
               const childPath = `${child.layout}${child.path}`;
               const isChildActive = currentPath === childPath;
+              const badge =
+                isOrderRoute(child) && unreadCount > 0 ? unreadCount : 0;
               return (
                 <SidebarItem
                   key={idx}
                   route={child}
                   isActive={isChildActive}
+                  badge={badge}
                 />
               );
             })}
@@ -188,19 +231,17 @@ function SidebarGroup({ route, currentPath }) {
 function SidebarLinks({ routes }) {
   const location = useLocation();
   const currentPath = location.pathname;
+  const { unreadCount } = useNotification();
 
   return (
     <Box>
       {routes.map((route, index) => {
-        // Ẩn route hidden
         if (route.hidden) return null;
 
-        // Render DIVIDER
         if (route.type === "divider") {
           return <SidebarDivider key={`divider-${index}`} label={route.label} />;
         }
 
-        // Render NHÓM có submenu
         if (route.children && route.children.length > 0) {
           return (
             <SidebarGroup
@@ -211,15 +252,16 @@ function SidebarLinks({ routes }) {
           );
         }
 
-        // Render MỤC ĐƠN (không có submenu)
         if (route.layout && route.path) {
           const routePath = `${route.layout}${route.path}`;
           const isActive = currentPath === routePath;
+          const badge = isOrderRoute(route) && unreadCount > 0 ? unreadCount : 0;
           return (
             <SidebarItem
               key={`item-${index}`}
               route={route}
               isActive={isActive}
+              badge={badge}
             />
           );
         }

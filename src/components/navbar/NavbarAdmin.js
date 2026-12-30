@@ -1,4 +1,4 @@
-// Chakra Imports
+// src/components/navbar/NavbarAdmin.js
 import {
   Box,
   Breadcrumb,
@@ -8,13 +8,17 @@ import {
   Text,
   useColorModeValue,
   keyframes,
+  Badge,
+  IconButton,
+  Tooltip,
 } from '@chakra-ui/react';
 import PropTypes from 'prop-types';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import AdminNavbarLinks from 'components/navbar/NavbarLinksAdmin';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { MdNotifications, MdVolumeUp, MdVolumeOff } from 'react-icons/md';
+import { useNotification } from '../../contexts/NotificationContext';
 
-// Keyframe animations
 const shimmer = keyframes`
     0% { background-position: -200% center; }
     100% { background-position: 200% center; }
@@ -35,8 +39,18 @@ export default function AdminNavbar(props) {
   const [visible, setVisible] = useState(false);
   const prevScrollY = useRef(0);
   const location = useLocation();
+  const navigate = useNavigate();
 
-  // Màu sắc
+  // 🔥 Notification
+  const {
+    unreadCount,
+    isConnected: realtimeConnected,
+    clearUnread,
+    soundEnabled,
+    soundUnlocked,
+    toggleSound,
+  } = useNotification();
+
   const mainText = useColorModeValue('navy.700', 'white');
   const secondaryText = useColorModeValue('gray.500', 'whiteAlpha.600');
   const accentColor = useColorModeValue('blue.500', 'cyan.300');
@@ -87,7 +101,6 @@ export default function AdminNavbar(props) {
     };
   }, []);
 
-  // ✅ TỐI ƯU HÓA TÍNH TOÁN BẰNG USEMEMO (Chỉ chạy khi URL đổi)
   const { currentTitle, breadcrumbItems } = useMemo(() => {
     if (props.brandText) {
       return {
@@ -140,11 +153,11 @@ export default function AdminNavbar(props) {
     const cleanSegments = segments.filter((seg) => seg !== 'admin');
 
     const labelMap = {
-      'dashboard': 'Dashboard',
+      dashboard: 'Dashboard',
       'quan-ly-phim': 'Phim',
-      'phim': 'Phim',
+      phim: 'Phim',
       'rap-chieu': 'Rạp',
-      'rap': 'Rạp',
+      rap: 'Rạp',
       'khach-hang': 'Khách hàng',
       'hoa-don': 'Hóa đơn',
       'thong-ke': 'Thống kê',
@@ -156,13 +169,13 @@ export default function AdminNavbar(props) {
       'suat-chieu': 'Suất chiếu',
       'noi-dung': 'Nội dung',
       'khuyen-mai': 'Khuyến mãi',
-      'banner': 'Banner',
+      banner: 'Banner',
       'tin-tuc': 'Tin tức',
-      'create': 'Tạo mới',
-      'edit': 'Sửa',
-      'detail': 'Chi tiết',
+      create: 'Tạo mới',
+      edit: 'Sửa',
+      detail: 'Chi tiết',
       'he-thong': 'Hệ thống',
-      'profile': 'Trang cá nhân',
+      profile: 'Trang cá nhân',
       'doi-mat-khau': 'Đổi mật khẩu',
     };
 
@@ -299,13 +312,108 @@ export default function AdminNavbar(props) {
         </Box>
 
         <Box ms="auto" w={{ sm: '100%', md: 'unset' }}>
-          <AdminNavbarLinks
-            onOpen={props.onOpen}
-            logoText={props.logoText}
-            secondary={props.secondary}
-            fixed={props.fixed}
-            scrolled={scrolled}
-          />
+          <Flex align="center" gap="8px">
+            {/* 🔥 Realtime indicator */}
+            <Tooltip
+              label={realtimeConnected ? 'Đang đồng bộ realtime' : 'Mất kết nối realtime'}
+              placement="bottom"
+            >
+              <Flex
+                align="center"
+                gap="5px"
+                px="8px"
+                py="4px"
+                borderRadius="999px"
+                fontSize="10px"
+                fontWeight="600"
+                bg={realtimeConnected ? 'green.50' : 'red.50'}
+                color={realtimeConnected ? 'green.600' : 'red.600'}
+                border="1px solid"
+                borderColor={realtimeConnected ? 'green.200' : 'red.200'}
+              >
+                <Box
+                  w="6px"
+                  h="6px"
+                  borderRadius="full"
+                  bg={realtimeConnected ? 'green.500' : 'red.500'}
+                  animation={realtimeConnected ? `${glowPulse} 2s ease-in-out infinite` : 'none'}
+                />
+              </Flex>
+            </Tooltip>
+
+            {/* 🔥 Sound toggle */}
+            <Tooltip
+              label={
+                !soundUnlocked
+                  ? 'Nhấp để bật âm thanh thông báo'
+                  : soundEnabled
+                    ? 'Tắt âm thanh thông báo'
+                    : 'Bật âm thanh thông báo'
+              }
+              placement="bottom"
+            >
+              <IconButton
+                aria-label="Bật/tắt âm thanh thông báo"
+                icon={
+                  soundEnabled && soundUnlocked
+                    ? <MdVolumeUp size={20} />
+                    : <MdVolumeOff size={20} />
+                }
+                variant="ghost"
+                size="sm"
+                borderRadius="10px"
+                color={soundEnabled && soundUnlocked ? mainText : secondaryText}
+                onClick={toggleSound}
+              />
+            </Tooltip>
+
+            {/* 🔥 Notification Bell + Badge */}
+            <Tooltip label="Đơn hàng mới" placement="bottom">
+              <Box position="relative">
+                <IconButton
+                  aria-label="Thông báo đơn hàng mới"
+                  icon={<MdNotifications size={20} />}
+                  variant="ghost"
+                  size="sm"
+                  borderRadius="10px"
+                  color={mainText}
+                  onClick={() => {
+                    clearUnread();
+                    navigate('/admin/quanlydonhang');
+                  }}
+                />
+                {unreadCount > 0 && (
+                  <Badge
+                    position="absolute"
+                    top="-4px"
+                    right="-4px"
+                    bg="red.500"
+                    color="white"
+                    borderRadius="full"
+                    fontSize="10px"
+                    fontWeight="700"
+                    px="5px"
+                    py="1px"
+                    minW="18px"
+                    textAlign="center"
+                    boxShadow="0 0 0 2px white"
+                    pointerEvents="none"
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </Badge>
+                )}
+              </Box>
+            </Tooltip>
+
+            {/* 🔥 AdminNavbarLinks */}
+            <AdminNavbarLinks
+              onOpen={props.onOpen}
+              logoText={props.logoText}
+              secondary={props.secondary}
+              fixed={props.fixed}
+              scrolled={scrolled}
+            />
+          </Flex>
         </Box>
       </Flex>
 
