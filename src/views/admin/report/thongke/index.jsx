@@ -1,12 +1,13 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Box, Grid, Text, SimpleGrid, Flex, Icon, useColorModeValue, Spinner, ButtonGroup, Button
+  Box, Grid, Text, SimpleGrid, Flex, Icon, useColorModeValue, ButtonGroup, Button, Spinner
 } from "@chakra-ui/react";
 import {
   MdAttachMoney, MdConfirmationNumber, MdAccessTime, MdEventSeat,
 } from "react-icons/md";
 import DashboardApi from "api/admin/DashboardApi";
+import Loader from "layouts/Loader";
 
 // Import các thành phần đã tách
 import KpiCard from "./components/shared/KpiCard";
@@ -21,8 +22,9 @@ export default function Thongke() {
   const pillBg = useColorModeValue("rgba(246,173,85,0.08)", "rgba(246,173,85,0.1)");
   const pillBorder = useColorModeValue("rgba(246,173,85,0.3)", "rgba(246,173,85,0.2)");
   const liveTextColor = useColorModeValue("gray.600", "whiteAlpha.700");
+  const bg = useColorModeValue("#F7FAFC", "#0B1437");
 
-  const [period, setPeriod] = useState("week"); 
+  const [period, setPeriod] = useState("week");
   const [data, setData] = useState({
     chartTitle: "Doanh thu 7 ngày qua",
     kpi: { revenue: "0", tickets: 0, newUsers: 0, fillRate: "0" },
@@ -31,28 +33,36 @@ export default function Thongke() {
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const res = await DashboardApi.getStatistics(period);
-        const result = res.data?.data || res.data || res;
-        setData(result);
-      } catch (error) {
-        console.error("❌ Lỗi tải Thống kê:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await DashboardApi.getStatistics(period);
+      const result = res.data?.data || res.data || res;
+      setData(result);
+    } catch (error) {
+      console.error("❌ Lỗi tải Thống kê:", error);
+    } finally {
+      setLoading(false);
+    }
   }, [period]);
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // ── LOADER: dùng component Loader từ layouts/Loader ──
   if (loading) {
     return (
-      <Flex justify="center" align="center" h="100vh" flexDir="column" gap={4}>
-        <Spinner size="xl" color="#F6AD55" thickness="4px" />
-        <Text color={subTextColor} fontWeight="600">Đang tải dữ liệu thống kê...</Text>
-      </Flex>
+      <Box bg={bg} minH="100vh" pt={{ base: "70px", md: "80px" }}>
+        <Loader
+          message="Đang tải dữ liệu thống kê"
+          subMessage="Đang tổng hợp doanh thu, vé bán và suất chiếu"
+          variant="page"
+          statCount={4}
+          rowCount={5}
+          showTable
+        />
+      </Box>
     );
   }
 

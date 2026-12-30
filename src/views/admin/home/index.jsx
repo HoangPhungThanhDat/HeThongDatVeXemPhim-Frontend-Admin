@@ -1,3 +1,4 @@
+// src/views/admin/home/index.jsx
 import {
   Box,
   Flex,
@@ -12,7 +13,7 @@ import {
   Divider,
   Spinner,
 } from "@chakra-ui/react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   MdLocalActivity,
   MdAttachMoney,
@@ -35,6 +36,8 @@ import {
   Cell,
 } from "recharts";
 import DashboardApi from "api/admin/DashboardApi";
+import Loader from "layouts/Loader";
+import { useNotification } from "contexts/NotificationContext";
 
 // ─── Custom Tooltip ──────────────────────────────────────────────────────────
 const CustomTooltip = ({ active, payload, label }) => {
@@ -68,7 +71,7 @@ const KpiCard = ({ icon, label, value, sub, growth, color }) => {
   const textColor = useColorModeValue("gray.800", "white");
   const subColor = useColorModeValue("gray.600", "gray.400");
   const iconBg = useColorModeValue(`${color}18`, `${color}30`);
-  
+
   return (
     <Box
       bg={bg}
@@ -78,8 +81,8 @@ const KpiCard = ({ icon, label, value, sub, growth, color }) => {
       p={5}
       position="relative"
       overflow="hidden"
-      _hover={{ 
-        transform: "translateY(-3px)", 
+      _hover={{
+        transform: "translateY(-3px)",
         boxShadow: useColorModeValue(
           `0 12px 40px rgba(49,130,206,0.15)`,
           `0 12px 40px rgba(49,130,206,0.25)`
@@ -152,6 +155,10 @@ export default function CinemaDashboard() {
     recentBookings: []
   });
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Lấy trạng thái realtime từ NotificationContext
+  const { isConnected: realtimeConnected, notifications } = useNotification();
 
   // Khai báo màu cho status ở đây
   const greenBg = useColorModeValue("green.50", "green.900");
@@ -160,42 +167,68 @@ export default function CinemaDashboard() {
   const orangeColor = useColorModeValue("orange.500", "orange.300");
   const redBg = useColorModeValue("red.50", "red.900");
   const redColor = useColorModeValue("red.500", "red.300");
-  
+
   const progressBg = useColorModeValue("gray.200", "gray.700");
   const chartGridColor = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.04)");
   const chartTickColor = useColorModeValue("#A0AEC0", "#4A5568");
 
-  // ⭐ 2. GỌI API
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
+  // ⭐ 2. HÀM GỌI API (dùng chung cho lần tải đầu và làm mới realtime)
+  const fetchData = useCallback(async (isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
         setLoading(true);
-        const response = await DashboardApi.getStatistics();
-        const result = response.data?.data || response.data || response;
-        setData(result);
-      } catch (error) {
-        console.error("❌ Lỗi tải dữ liệu Dashboard:", error);
-      } finally {
+      }
+      const response = await DashboardApi.getStatistics();
+      const result = response.data?.data || response.data || response;
+      setData(result);
+    } catch (error) {
+      console.error("❌ Lỗi tải dữ liệu Dashboard:", error);
+    } finally {
+      if (isRefresh) {
+        setRefreshing(false);
+      } else {
         setLoading(false);
       }
-    };
-    fetchData();
+    }
   }, []);
 
-  // ⭐ 3. KHAI BÁO BIẾN STATUS (Sau khi đã có màu ở trên)
+  // Tải lần đầu
+  useEffect(() => {
+    fetchData(false);
+  }, [fetchData]);
+
+  // ⭐ 2b. REALTIME: khi có đơn hàng mới (notifications thay đổi) thì làm mới số liệu
+  useEffect(() => {
+    if (!notifications || notifications.length === 0) return;
+    // Chỉ refresh khi có thông báo mới chưa đọc (tránh gọi thừa lúc mount)
+    const latest = notifications[0];
+    if (latest && !latest.isRead) {
+      fetchData(true);
+    }
+  }, [notifications, fetchData]);
+
+  // ⭐ 3. KHAI BÁO BIẾN STATUS
   const statusColor = {
     confirmed: { bg: greenBg, color: greenColor, label: "Đã xác nhận" },
     pending: { bg: orangeBg, color: orangeColor, label: "Chờ xử lý" },
     cancelled: { bg: redBg, color: redColor, label: "Đã huỷ" },
   };
 
-  // ⭐ 4. BÂY GIỜ MỚI ĐƯỢC PHÉP RETURN SỚM (if loading)
+  // ⭐ 4. LOADER ĐẦU TRANG — dùng component Loader từ layouts/Loader
   if (loading) {
     return (
-      <Flex justify="center" align="center" h="100vh" bg={bg} flexDir="column" gap={4}>
-        <Spinner size="xl" color="red.500" thickness="4px" />
-        <Text color={textSub} fontWeight="600">Đang tải dữ liệu tổng quan...</Text>
-      </Flex>
+      <Box bg={bg} minH="100vh" pt={{ base: "70px", md: "80px" }}>
+        <Loader
+          message="Đang tải dữ liệu tổng quan"
+          subMessage="Đang tổng hợp doanh thu, vé bán và đơn hàng gần đây"
+          variant="page"
+          statCount={4}
+          rowCount={6}
+          showTable
+        />
+      </Box>
     );
   }
 
@@ -216,7 +249,7 @@ export default function CinemaDashboard() {
       <Flex justify="space-between" align="center" mb={6}>
         <Box>
           <Text fontSize="2xl" fontWeight="800" color={textMain}>
-            Tổng quan hệ thống 
+            Tổng quan hệ thống
           </Text>
           <HStack mt={1} spacing={2}>
             <Icon as={MdCalendarToday} w={3} h={3} color="gray.400" />
@@ -225,18 +258,27 @@ export default function CinemaDashboard() {
             </Text>
           </HStack>
         </Box>
-        <Badge
-          bg="red.500"
-          color="white"
-          px={3}
-          py={1}
-          borderRadius="full"
-          fontSize="xs"
-          fontWeight="bold"
-          boxShadow="0 4px 12px rgba(229,62,62,0.4)"
-        >
-          🔴 LIVE
-        </Badge>
+
+        <HStack spacing={2}>
+          {refreshing && (
+            <HStack spacing={1} px={2} py={1} borderRadius="full" bg="whiteAlpha.200">
+              <Spinner size="xs" color="red.500" />
+              <Text fontSize="xs" color={textSub} fontWeight="600">Đang cập nhật...</Text>
+            </HStack>
+          )}
+          <Badge
+            bg={realtimeConnected ? "red.500" : "gray.500"}
+            color="white"
+            px={3}
+            py={1}
+            borderRadius="full"
+            fontSize="xs"
+            fontWeight="bold"
+            boxShadow={realtimeConnected ? "0 4px 12px rgba(229,62,62,0.4)" : "none"}
+          >
+            {realtimeConnected ? "🔴 LIVE" : "⚪ OFFLINE"}
+          </Badge>
+        </HStack>
       </Flex>
 
       {/* KPI Row */}
