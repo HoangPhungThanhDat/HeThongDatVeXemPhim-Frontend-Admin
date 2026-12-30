@@ -16,6 +16,8 @@ import {
 import { ORANGE } from "./constants";
 import { useSeatTheme } from "./hooks/useSeatTheme";
 import { useSeatData } from "./hooks/useSeatData";
+import { useRealtimeShowtimeSeats } from "./hooks/useRealtimeShowtimeSeats";
+import { LiveBadge } from "./components/LiveBadge";
 import { StatCard } from "./components/shared/StatCard";
 import { SeatMapView } from "./components/SeatMapView";
 import { SeatInfoPanel } from "./components/SeatInfoPanel";
@@ -62,6 +64,7 @@ export default function QuanLyTrangThaiGhe() {
     loading, isGenerating, isInitialLoad, isLoadingSeats,
     loadSeats, handleGenerateSeats, handleUpdateSeatStatus,
     handleResetSeat, handleDeleteSeat, getRoomsByCinema, getShowtimesByRoom,
+    applyRealtimeSeatEvent,
   } = useSeatData();
 
   // State cho filter
@@ -250,6 +253,30 @@ export default function QuanLyTrangThaiGhe() {
     return currentShowtimes.find(st => String(st.id || st.ShowtimeId) === String(selectedShowtimeId));
   }, [currentShowtimes, selectedShowtimeId]);
 
+  // 🔥 Realtime trạng thái ghế theo suất chiếu đang xem
+  const handleSeatRealtime = useCallback(
+    (eventName, payload) => {
+      applyRealtimeSeatEvent(eventName, payload);
+
+      if (eventName === "seat:booked") {
+        toast({
+          title: "Ghế vừa được đặt",
+          description: `Ghế #${payload?.seatId} vừa được thanh toán`,
+          status: "info",
+          duration: 2000,
+          isClosable: true,
+          position: "bottom-right",
+        });
+      }
+    },
+    [applyRealtimeSeatEvent, toast]
+  );
+
+  const { isConnected: seatsRealtimeConnected } = useRealtimeShowtimeSeats(
+    hasSeats ? selectedShowtimeId : null,
+    handleSeatRealtime
+  );
+
   // Hiển thị Loading toàn trang khi mới load
   if (isInitialLoad) return <Loader />;
 
@@ -323,15 +350,18 @@ export default function QuanLyTrangThaiGhe() {
       {/* Header Page */}
       <Flex justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap="12px" mb="20px">
         <Box sx={{ animation: `${fadeUp} .4s ease both` }}>
-          <Text
-            fontSize="20px"
-            fontWeight="800"
-            color={theme.text}
-            lineHeight="1.2"
-            mb="2px"
-          >
-            Quản lý trạng thái ghế
-          </Text>
+          <Flex align="center" gap="10px">
+            <Text
+              fontSize="20px"
+              fontWeight="800"
+              color={theme.text}
+              lineHeight="1.2"
+              mb="2px"
+            >
+              Quản lý trạng thái ghế
+            </Text>
+            {hasSeats && seatsRealtimeConnected && <LiveBadge theme={theme} />}
+          </Flex>
           <Text fontSize="13px" color={theme.textMuted} lineHeight="1.4">
             Theo dõi trạng thái ghế realtime theo suất chiếu
             {hasSeats && seatStats?.room_total > 0 && (
@@ -386,7 +416,7 @@ export default function QuanLyTrangThaiGhe() {
         <StatCard label="Lỗi" value={seatStats.loi || 0} icon={MdEventSeat} accent="#ef4444" theme={theme} />
       </SimpleGrid>
 
-      {/* SƠ ĐỒ & CHI TIẾT (Đã sửa Layout) */}
+      {/* SƠ ĐỒ & CHI TIẾT */}
       <Grid templateColumns={{ base: "1fr", lg: "1.6fr 1fr" }} gap="20px" sx={{ animation: `${fadeUp} .4s ease .12s both` }}>
         
         {/* Cột Trái: Sơ đồ ghế */}

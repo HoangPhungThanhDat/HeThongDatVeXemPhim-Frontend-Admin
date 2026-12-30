@@ -1,4 +1,4 @@
-// src/views/admin/quanlytrangthaighe/hooks/useSeatData.js
+
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useToast } from '@chakra-ui/react';
@@ -92,7 +92,7 @@ export function useSeatData() {
     return () => {
       isMounted.current = false;
     };
-  }, []); // ✅ Dependency rỗng — chỉ chạy 1 lần
+  }, []);
 
   // Load ghế theo suất chiếu — chỉ gọi khi bấm "Xem ghế"
   const loadSeats = useCallback(
@@ -106,6 +106,9 @@ export function useSeatData() {
         });
         return null;
       }
+
+      // Cập nhật filter showtime_id để hook realtime biết đang xem suất nào
+      setFilters((prev) => ({ ...prev, showtime_id: showtimeId }));
 
       setIsLoadingSeats(true);
       try {
@@ -401,6 +404,63 @@ export function useSeatData() {
     [data.showtimes],
   );
 
+  // 🔥 Cập nhật state ghế từ sự kiện realtime
+  const applyRealtimeSeatEvent = useCallback(
+    (eventName, payload) => {
+      const { showtimeId, seatId } = payload || {};
+
+      // Chỉ xử lý nếu sự kiện thuộc suất chiếu đang xem
+      if (
+        showtimeId &&
+        filters.showtime_id &&
+        String(showtimeId) !== String(filters.showtime_id)
+      ) {
+        return;
+      }
+
+      if (!seatId) return;
+
+      const statusByEvent = {
+        'seat:locked': 'giu',
+        'seat:unlocked': 'trong',
+        'seat:booked': 'dat',
+      };
+      const newStatus = statusByEvent[eventName];
+      if (!newStatus) return;
+
+      setData((prev) => {
+        let changed = false;
+        const nextSeats = prev.seats.map((seat) => {
+          // Khớp cả ShowtimeSeatId (seat.id) lẫn SeatId vật lý
+          const isMatch =
+            String(seat.id) === String(seatId) ||
+            String(seat.originalData?.SeatId) === String(seatId);
+
+          if (!isMatch) return seat;
+          if (seat.status === newStatus) return seat;
+
+          changed = true;
+          return { ...seat, status: newStatus };
+        });
+
+        if (!changed) return prev;
+
+        const stats = {
+          ...prev.stats,
+          total: nextSeats.length,
+          trong: nextSeats.filter((s) => s.status === 'trong').length,
+          dat: nextSeats.filter((s) => s.status === 'dat').length,
+          giu: nextSeats.filter((s) => s.status === 'giu').length,
+          loi: nextSeats.filter((s) => s.status === 'loi').length,
+          baoTri: nextSeats.filter((s) => s.status === 'baoTri').length,
+        };
+
+        return { ...prev, seats: nextSeats, stats };
+      });
+    },
+    [filters.showtime_id],
+  );
+
   // Map seat data
   const seatMapData = useMemo(() => {
     return data.seats.map((seat) => {
@@ -462,5 +522,6 @@ export function useSeatData() {
     getRoomsByCinema,
     getShowtimesByRoom,
     setFilters,
+    applyRealtimeSeatEvent,   // 🔥 thêm
   };
 }
