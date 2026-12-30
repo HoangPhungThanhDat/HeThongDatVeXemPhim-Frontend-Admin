@@ -38,6 +38,7 @@ import { RefundModal } from "./components/RefundModal";
 import { FilterDrawer } from "./components/FilterDrawer";
 import { exportOrdersToCSV } from "./utils/exportExcel";
 import { fadeUp, popIn } from "./components/shared/animations";
+import { useNotification } from "../../../../contexts/NotificationContext";
 import {
   fmtVND,
   OR,
@@ -45,7 +46,7 @@ import {
   ORBD,
   ORSW,
   ORDER_STATUS_OPTIONS,
-  PAYMENT_STATUS_OPTIONS
+  PAYMENT_STATUS_OPTIONS,
 } from "./constants";
 
 // ─── Dark Mode Colors ──────────────────────────────────────────────────────
@@ -84,25 +85,36 @@ export default function QuanLyDonHang() {
   const [showSearch, setShowSearch] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [refundTarget, setRefundTarget] = useState(null);
-  const { isOpen: isFilterOpen, onOpen: openFilter, onClose: closeFilter } = useDisclosure();
+  const { isOpen: isFilterOpen, onOpen: openFilter, onClose: closeFilter } =
+    useDisclosure();
 
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   // ─── Hooks ──────────────────────────────────────────────────────────────
-  const { orders, loading, stats, fetchOrders, updateNote, deleteOrder, processRefund } = useOrders();
+  const {
+    orders,
+    loading,
+    stats,
+    fetchOrders,
+    updateNote,
+    deleteOrder,
+    processRefund,
+  } = useOrders();
+
+  // 🔥 Realtime notification
+  const { newOrders, isConnected: realtimeConnected } = useNotification();
 
   // ─── Load data ─────────────────────────────────────────────────────────
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
 
-  // ─── Auto refresh ─────────────────────────────────────────────────────
+  // 🔥 Refetch khi có đơn mới (thay cho polling 30s)
   useEffect(() => {
-    const interval = setInterval(() => {
+    if (newOrders.length > 0) {
       fetchOrders();
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [fetchOrders]);
+    }
+  }, [newOrders.length, fetchOrders]);
 
   // ─── Filters ──────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -114,18 +126,31 @@ export default function QuanLyDonHang() {
         o.customerPhone?.includes(q) ||
         o.customerEmail?.toLowerCase().includes(q) ||
         o.movieTitle?.toLowerCase().includes(q);
-      const matchCinema = filterCinema === "Tất cả" || o.cinema === filterCinema;
-      const matchMovie = filterMovie === "Tất cả" || o.movieTitle === filterMovie;
-      const matchPayment = filterPayment === "Tất cả" || o.paymentStatus === filterPayment;
-      const matchStatus = filterStatus === "Tất cả" || o.orderStatus === filterStatus;
-      return matchSearch && matchCinema && matchMovie && matchPayment && matchStatus;
+      const matchCinema =
+        filterCinema === "Tất cả" || o.cinema === filterCinema;
+      const matchMovie =
+        filterMovie === "Tất cả" || o.movieTitle === filterMovie;
+      const matchPayment =
+        filterPayment === "Tất cả" || o.paymentStatus === filterPayment;
+      const matchStatus =
+        filterStatus === "Tất cả" || o.orderStatus === filterStatus;
+      return (
+        matchSearch && matchCinema && matchMovie && matchPayment && matchStatus
+      );
     });
   }, [orders, search, filterCinema, filterMovie, filterPayment, filterStatus]);
 
   // ─── Stats ─────────────────────────────────────────────────────────────
   const newCount = orders.filter((o) => o.isNew).length;
-  const pendingRefundCount = orders.filter((o) => o.refundStatus === "Đang chờ duyệt").length;
-  const activeFilterCount = [filterCinema, filterMovie, filterPayment, filterStatus].filter((f) => f !== "Tất cả").length;
+  const pendingRefundCount = orders.filter(
+    (o) => o.refundStatus === "Đang chờ duyệt"
+  ).length;
+  const activeFilterCount = [
+    filterCinema,
+    filterMovie,
+    filterPayment,
+    filterStatus,
+  ].filter((f) => f !== "Tất cả").length;
 
   // ─── Handlers ──────────────────────────────────────────────────────────
   const handleView = (order) => {
@@ -177,7 +202,12 @@ export default function QuanLyDonHang() {
   if (view === "detail" && selectedOrder) {
     const live = orders.find((o) => o.id === selectedOrder.id) || selectedOrder;
     return (
-      <Box pt={{ base: "100px", md: "80px" }} px={{ base: "12px", md: "0" }} bg={bg} minH="100vh">
+      <Box
+        pt={{ base: "100px", md: "80px" }}
+        px={{ base: "12px", md: "0" }}
+        bg={bg}
+        minH="100vh"
+      >
         <DeleteModal
           order={deleteTarget}
           onClose={() => setDeleteTarget(null)}
@@ -206,7 +236,12 @@ export default function QuanLyDonHang() {
 
   // ─── List View ────────────────────────────────────────────────────────
   return (
-    <Box pt={{ base: "100px", md: "80px" }} px={{ base: "0", md: "0" }} bg={bg} minH="100vh">
+    <Box
+      pt={{ base: "100px", md: "80px" }}
+      px={{ base: "0", md: "0" }}
+      bg={bg}
+      minH="100vh"
+    >
       {/* Modals */}
       <DeleteModal
         order={deleteTarget}
@@ -236,7 +271,12 @@ export default function QuanLyDonHang() {
 
       {/* ─── Header ────────────────────────────────────────────────────── */}
       <Box px={{ base: "16px", md: "0" }}>
-        <Flex justify="space-between" align="center" mb="16px" sx={{ animation: `${fadeUp} .4s ease both` }}>
+        <Flex
+          justify="space-between"
+          align="center"
+          mb="16px"
+          sx={{ animation: `${fadeUp} .4s ease both` }}
+        >
           <Box>
             <Flex align="center" gap="8px" mb="2px">
               <Text
@@ -282,9 +322,11 @@ export default function QuanLyDonHang() {
                 fontSize="11.5px"
                 fontWeight="700"
                 display={{ base: "none", lg: "flex" }}
-                bg={isAdmin ? "#fff7ed" : (isDark ? "#1B254B" : "#f8fafc")}
-                color={isAdmin ? OR : (isDark ? "#e2e8f0" : "#475569")}
-                border={`1.5px solid ${isAdmin ? ORBD : (isDark ? "#2D3A6B" : "#e2e8f0")}`}
+                bg={isAdmin ? "#fff7ed" : isDark ? "#1B254B" : "#f8fafc"}
+                color={isAdmin ? OR : isDark ? "#e2e8f0" : "#475569"}
+                border={`1.5px solid ${
+                  isAdmin ? ORBD : isDark ? "#2D3A6B" : "#e2e8f0"
+                }`}
                 leftIcon={<Icon as={MdShield} boxSize="13px" />}
                 onClick={() => setIsAdmin((v) => !v)}
               >
@@ -316,7 +358,10 @@ export default function QuanLyDonHang() {
               bg={`linear-gradient(135deg,${OR},${ORL})`}
               color="white"
               boxShadow={`0 3px 12px ${ORSW}`}
-              _hover={{ boxShadow: `0 6px 20px rgba(234,88,12,.4)`, transform: "translateY(-1px)" }}
+              _hover={{
+                boxShadow: `0 6px 20px rgba(234,88,12,.4)`,
+                transform: "translateY(-1px)",
+              }}
               _active={{ transform: "translateY(0)" }}
               transition="all .2s"
               leftIcon={<Icon as={FaFileExcel} boxSize="13px" />}
@@ -352,9 +397,13 @@ export default function QuanLyDonHang() {
             minW="40px"
             p="0"
             borderRadius="10px"
-            bg={showSearch ? "#fff7ed" : (isDark ? "#1B254B" : "#f8fafc")}
-            color={showSearch ? OR : (isDark ? "#e2e8f0" : "#475569")}
-            border={isDark ? `1.5px solid ${showSearch ? ORBD : "#2D3A6B"}` : `1.5px solid ${showSearch ? ORBD : "#e2e8f0"}`}
+            bg={showSearch ? "#fff7ed" : isDark ? "#1B254B" : "#f8fafc"}
+            color={showSearch ? OR : isDark ? "#e2e8f0" : "#475569"}
+            border={
+              isDark
+                ? `1.5px solid ${showSearch ? ORBD : "#2D3A6B"}`
+                : `1.5px solid ${showSearch ? ORBD : "#e2e8f0"}`
+            }
             onClick={() => setShowSearch((v) => !v)}
           >
             <Icon as={MdSearch} boxSize="16px" />
@@ -366,9 +415,21 @@ export default function QuanLyDonHang() {
             p="0"
             borderRadius="10px"
             position="relative"
-            bg={activeFilterCount > 0 ? "#fff7ed" : (isDark ? "#1B254B" : "#f8fafc")}
-            color={activeFilterCount > 0 ? OR : (isDark ? "#e2e8f0" : "#475569")}
-            border={isDark ? `1.5px solid ${activeFilterCount > 0 ? ORBD : "#2D3A6B"}` : `1.5px solid ${activeFilterCount > 0 ? ORBD : "#e2e8f0"}`}
+            bg={
+              activeFilterCount > 0
+                ? "#fff7ed"
+                : isDark
+                ? "#1B254B"
+                : "#f8fafc"
+            }
+            color={
+              activeFilterCount > 0 ? OR : isDark ? "#e2e8f0" : "#475569"
+            }
+            border={
+              isDark
+                ? `1.5px solid ${activeFilterCount > 0 ? ORBD : "#2D3A6B"}`
+                : `1.5px solid ${activeFilterCount > 0 ? ORBD : "#e2e8f0"}`
+            }
             onClick={openFilter}
           >
             <Icon as={MdFilterAlt} boxSize="16px" />
@@ -384,7 +445,9 @@ export default function QuanLyDonHang() {
                 align="center"
                 justify="center"
               >
-                <Text fontSize="9px" fontWeight="800" color="white">{activeFilterCount}</Text>
+                <Text fontSize="9px" fontWeight="800" color="white">
+                  {activeFilterCount}
+                </Text>
               </Flex>
             )}
           </Button>
@@ -392,7 +455,11 @@ export default function QuanLyDonHang() {
 
         {/* ─── Mobile Search ───────────────────────────────────────────── */}
         {showSearch && (
-          <Box mb="12px" display={{ base: "block", md: "none" }} sx={{ animation: `${fadeUp} .2s ease both` }}>
+          <Box
+            mb="12px"
+            display={{ base: "block", md: "none" }}
+            sx={{ animation: `${fadeUp} .2s ease both` }}
+          >
             <Box position="relative">
               <Icon
                 as={MdSearch}
@@ -418,7 +485,7 @@ export default function QuanLyDonHang() {
                 _focus={{
                   border: `1.5px solid ${OR}`,
                   boxShadow: `0 0 0 3px rgba(234,88,12,.08)`,
-                  bg: isDark ? "#0b1437" : "#fff"
+                  bg: isDark ? "#0b1437" : "#fff",
                 }}
                 transition="all .2s"
                 value={search}
@@ -432,7 +499,10 @@ export default function QuanLyDonHang() {
 
       {/* ─── Stats ──────────────────────────────────────────────────────── */}
       <Box px={{ base: "16px", md: "0" }} mb="16px">
-        <SimpleGrid columns={{ base: 2, sm: 4, md: 4 }} spacing={{ base: "8px", md: "14px" }}>
+        <SimpleGrid
+          columns={{ base: 2, sm: 4, md: 4 }}
+          spacing={{ base: "8px", md: "14px" }}
+        >
           <StatCard
             label="Tổng đơn hàng"
             value={stats.total || 0}
@@ -474,7 +544,9 @@ export default function QuanLyDonHang() {
         bg={isDark ? "#0b1437" : "white"}
         borderRadius={{ base: "16px 16px 0 0", md: "16px" }}
         border={isDark ? "1px solid #2D3A6B" : "1px solid #f1f5f9"}
-        boxShadow={isDark ? "0 1px 4px rgba(0,0,0,.3)" : "0 1px 4px rgba(0,0,0,.04)"}
+        boxShadow={
+          isDark ? "0 1px 4px rgba(0,0,0,.3)" : "0 1px 4px rgba(0,0,0,.04)"
+        }
         sx={{ animation: `${fadeUp} .4s ease .1s both` }}
       >
         {/* ─── Desktop Toolbar ─────────────────────────────────────────── */}
@@ -483,7 +555,9 @@ export default function QuanLyDonHang() {
             align="center"
             justify="space-between"
             p="18px 20px 14px"
-            borderBottom={isDark ? "1px solid #2D3A6B" : "1px solid #f8fafc"}
+            borderBottom={
+              isDark ? "1px solid #2D3A6B" : "1px solid #f8fafc"
+            }
             flexWrap="wrap"
             gap="10px"
           >
@@ -491,14 +565,47 @@ export default function QuanLyDonHang() {
               <Text fontWeight="800" fontSize="15px" color={textColor}>
                 Danh sách đơn hàng
               </Text>
-              <Box px="8px" py="2px" borderRadius="6px" bg="#fff7ed" border={`1px solid ${ORBD}`}>
-                <Text fontSize="11px" fontWeight="700" color={OR}>{filtered.length} đơn</Text>
+              <Box
+                px="8px"
+                py="2px"
+                borderRadius="6px"
+                bg="#fff7ed"
+                border={`1px solid ${ORBD}`}
+              >
+                <Text fontSize="11px" fontWeight="700" color={OR}>
+                  {filtered.length} đơn
+                </Text>
               </Box>
-              <Flex align="center" gap="5px" px="8px" py="3px" borderRadius="6px" bg="#ecfdf5" border="1px solid #6ee7b7">
-                <Box w="6px" h="6px" borderRadius="full" bg="#10b981" sx={{ animation: "pulse 2s ease infinite" }} />
-                <Text fontSize="10px" fontWeight="700" color="#059669">Realtime</Text>
+
+              {/* 🔥 Realtime indicator — dùng isConnected thật */}
+              <Flex
+                align="center"
+                gap="5px"
+                px="8px"
+                py="3px"
+                borderRadius="6px"
+                bg={realtimeConnected ? "#ecfdf5" : "#fef2f2"}
+                border={`1px solid ${
+                  realtimeConnected ? "#6ee7b7" : "#fca5a5"
+                }`}
+              >
+                <Box
+                  w="6px"
+                  h="6px"
+                  borderRadius="full"
+                  bg={realtimeConnected ? "#10b981" : "#ef4444"}
+                  sx={{ animation: "pulse 2s ease infinite" }}
+                />
+                <Text
+                  fontSize="10px"
+                  fontWeight="700"
+                  color={realtimeConnected ? "#059669" : "#dc2626"}
+                >
+                  {realtimeConnected ? "Realtime" : "Offline"}
+                </Text>
               </Flex>
             </Flex>
+
             <Flex gap="8px" align="center" flexWrap="wrap">
               <Box position="relative">
                 <Icon
@@ -519,14 +626,16 @@ export default function QuanLyDonHang() {
                   fontWeight="500"
                   placeholder="Tìm mã đơn, khách, SĐT, phim..."
                   bg={isDark ? "#1B254B" : "#f8fafc"}
-                  border={isDark ? "1px solid #2D3A6B" : "1px solid #e8edf3"}
+                  border={
+                    isDark ? "1px solid #2D3A6B" : "1px solid #e8edf3"
+                  }
                   borderRadius="9px"
                   color={isDark ? "#e2e8f0" : "#374151"}
                   _placeholder={{ color: isDark ? "#718096" : "#b0bac8" }}
                   _focus={{
                     border: `1.5px solid ${OR}`,
                     boxShadow: `0 0 0 3px rgba(234,88,12,.08)`,
-                    bg: isDark ? "#1B254B" : "#fff"
+                    bg: isDark ? "#1B254B" : "#fff",
                   }}
                   _hover={{ border: `1px solid ${OR}` }}
                   transition="all .2s"
@@ -543,7 +652,10 @@ export default function QuanLyDonHang() {
                 border={isDark ? "1px solid #2D3A6B" : "1px solid #e8edf3"}
                 borderRadius="9px"
                 w="140px"
-                _focus={{ border: `1.5px solid ${OR}`, boxShadow: `0 0 0 3px rgba(234,88,12,.08)` }}
+                _focus={{
+                  border: `1.5px solid ${OR}`,
+                  boxShadow: `0 0 0 3px rgba(234,88,12,.08)`,
+                }}
                 _hover={{ border: `1px solid ${OR}` }}
                 transition="all .2s"
                 value={filterStatus}
@@ -551,7 +663,9 @@ export default function QuanLyDonHang() {
               >
                 <option value="Tất cả">Tất cả trạng thái</option>
                 {ORDER_STATUS_OPTIONS.slice(1).map((o) => (
-                  <option key={o} value={o}>{o}</option>
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
                 ))}
               </Select>
               <Select
@@ -563,7 +677,10 @@ export default function QuanLyDonHang() {
                 border={isDark ? "1px solid #2D3A6B" : "1px solid #e8edf3"}
                 borderRadius="9px"
                 w="140px"
-                _focus={{ border: `1.5px solid ${OR}`, boxShadow: `0 0 0 3px rgba(234,88,12,.08)` }}
+                _focus={{
+                  border: `1.5px solid ${OR}`,
+                  boxShadow: `0 0 0 3px rgba(234,88,12,.08)`,
+                }}
                 _hover={{ border: `1px solid ${OR}` }}
                 transition="all .2s"
                 value={filterPayment}
@@ -571,7 +688,9 @@ export default function QuanLyDonHang() {
               >
                 <option value="Tất cả">Tất cả thanh toán</option>
                 {PAYMENT_STATUS_OPTIONS.slice(1).map((o) => (
-                  <option key={o} value={o}>{o}</option>
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
                 ))}
               </Select>
             </Flex>
@@ -585,12 +704,24 @@ export default function QuanLyDonHang() {
             justify="space-between"
             px="16px"
             py="12px"
-            borderBottom={isDark ? "1px solid #2D3A6B" : "1px solid #f8fafc"}
+            borderBottom={
+              isDark ? "1px solid #2D3A6B" : "1px solid #f8fafc"
+            }
           >
             <Flex align="center" gap="8px">
-              <Text fontWeight="800" fontSize="14px" color={textColor}>Danh sách đơn hàng</Text>
-              <Box px="8px" py="2px" borderRadius="6px" bg="#fff7ed" border={`1px solid ${ORBD}`}>
-                <Text fontSize="11px" fontWeight="700" color={OR}>{filtered.length}</Text>
+              <Text fontWeight="800" fontSize="14px" color={textColor}>
+                Danh sách đơn hàng
+              </Text>
+              <Box
+                px="8px"
+                py="2px"
+                borderRadius="6px"
+                bg="#fff7ed"
+                border={`1px solid ${ORBD}`}
+              >
+                <Text fontSize="11px" fontWeight="700" color={OR}>
+                  {filtered.length}
+                </Text>
               </Box>
             </Flex>
           </Flex>
@@ -603,45 +734,95 @@ export default function QuanLyDonHang() {
             px="16px"
             py="10px"
             bg={isDark ? "#1B254B" : "#fafbfc"}
-            borderBottom={isDark ? "1px solid #2D3A6B" : "1px solid #f1f5f9"}
+            borderBottom={
+              isDark ? "1px solid #2D3A6B" : "1px solid #f1f5f9"
+            }
           >
             <Box w="36px" flexShrink="0">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 #
               </Text>
             </Box>
             <Box flex="1" pr="12px">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Khách hàng / Phim
               </Text>
             </Box>
             <Box w="150px" flexShrink="0" pr="10px">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Rạp / Phòng
               </Text>
             </Box>
             <Box w="138px" flexShrink="0" pr="10px">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Suất chiếu
               </Text>
             </Box>
             <Box w="116px" flexShrink="0" pr="10px">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Tổng tiền
               </Text>
             </Box>
             <Box w="132px" flexShrink="0" pr="10px">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Thanh toán
               </Text>
             </Box>
             <Box w="128px" flexShrink="0" pr="10px">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Trạng thái
               </Text>
             </Box>
             <Box w="140px" flexShrink="0">
-              <Text fontSize="10px" fontWeight="800" color={isDark ? "#718096" : "#94a3b8"} letterSpacing="1px" textTransform="uppercase">
+              <Text
+                fontSize="10px"
+                fontWeight="800"
+                color={isDark ? "#718096" : "#94a3b8"}
+                letterSpacing="1px"
+                textTransform="uppercase"
+              >
                 Hành động
               </Text>
             </Box>
@@ -662,10 +843,24 @@ export default function QuanLyDonHang() {
               />
             </Flex>
           ) : filtered.length === 0 ? (
-            <Flex direction="column" align="center" justify="center" py="40px" color={isDark ? "#2D3A6B" : "#cbd5e1"}>
+            <Flex
+              direction="column"
+              align="center"
+              justify="center"
+              py="40px"
+              color={isDark ? "#2D3A6B" : "#cbd5e1"}
+            >
               <Icon as={MdReceiptLong} boxSize="32px" mb="8px" />
-              <Text fontSize="13px" fontWeight="600" color={textSecondary}>Không tìm thấy đơn hàng nào</Text>
-              <Text fontSize="12px" color={isDark ? "#718096" : "#94a3b8"} mt="4px">Thử thay đổi bộ lọc</Text>
+              <Text fontSize="13px" fontWeight="600" color={textSecondary}>
+                Không tìm thấy đơn hàng nào
+              </Text>
+              <Text
+                fontSize="12px"
+                color={isDark ? "#718096" : "#94a3b8"}
+                mt="4px"
+              >
+                Thử thay đổi bộ lọc
+              </Text>
             </Flex>
           ) : (
             <Flex direction="column" gap={{ base: "8px", md: "6px" }}>
@@ -701,17 +896,30 @@ export default function QuanLyDonHang() {
           <Box
             px={{ base: "14px", md: "20px" }}
             py="12px"
-            borderTop={isDark ? "1px solid #2D3A6B" : "1px solid #f8fafc"}
+            borderTop={
+              isDark ? "1px solid #2D3A6B" : "1px solid #f8fafc"
+            }
             display="flex"
             alignItems="center"
             justifyContent="space-between"
           >
             <Text fontSize="12px" color={isDark ? "#718096" : "#94a3b8"}>
-              Hiển thị <strong>{filtered.length}</strong> / {orders.length} đơn hàng
+              Hiển thị <strong>{filtered.length}</strong> / {orders.length} đơn
+              hàng
             </Text>
             <Flex gap="6px" align="center">
-              <Box w="6px" h="6px" borderRadius="full" bg="#10b981" sx={{ animation: "pulse 2s ease infinite" }} />
-              <Text fontSize="11px" color={isDark ? "#718096" : "#94a3b8"}>Tự động cập nhật mỗi 30s</Text>
+              <Box
+                w="6px"
+                h="6px"
+                borderRadius="full"
+                bg={realtimeConnected ? "#10b981" : "#ef4444"}
+                sx={{ animation: "pulse 2s ease infinite" }}
+              />
+              <Text fontSize="11px" color={isDark ? "#718096" : "#94a3b8"}>
+                {realtimeConnected
+                  ? "Đồng bộ realtime"
+                  : "Mất kết nối — thử làm mới"}
+              </Text>
             </Flex>
           </Box>
         )}
